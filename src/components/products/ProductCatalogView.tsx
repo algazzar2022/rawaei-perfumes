@@ -111,11 +111,18 @@ export default function ProductCatalogView({
     <div className="min-h-screen py-6 sm:py-12 bg-[#F8F5EF]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Page Header */}
-        <div className="relative rounded-2xl sm:rounded-3xl overflow-hidden p-5 sm:p-10 lg:p-12 mb-6 sm:mb-12 bg-white/95 border border-[#C49A45]/30 text-center shadow-sm">
+        <div className="relative rounded-2xl sm:rounded-3xl overflow-hidden p-6 sm:p-10 lg:p-12 mb-6 sm:mb-12 bg-white/95 border border-[#C49A45]/30 text-center shadow-sm">
           {image && (
-            <div className="absolute inset-0 opacity-15 pointer-events-none">
-              <Image src={image} alt={titleAr} fill className="object-cover object-center" sizes="100vw" />
-              <div className="absolute inset-0 bg-gradient-to-t from-white via-white/80 to-white/60" />
+            <div className="absolute inset-0 opacity-25 pointer-events-none">
+              <Image
+                src={image}
+                alt={titleAr}
+                fill
+                className="object-cover object-center"
+                sizes="100vw"
+                unoptimized={Boolean(image?.startsWith('data:'))}
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-white via-white/70 to-white/50" />
             </div>
           )}
           <div className="relative z-10 max-w-2xl mx-auto space-y-2.5 sm:space-y-3">

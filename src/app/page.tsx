@@ -6,6 +6,7 @@ import GenderSections from '@/components/home/GenderSections';
 import FeaturedProductsSection from '@/components/home/FeaturedProductsSection';
 import PromotionalBanners from '@/components/home/PromotionalBanners';
 import VideoReviewsSection from '@/components/home/VideoReviewsSection';
+import { getGenderSection } from '@/lib/genderSections';
 
 // Disable full static caching so admin changes appear immediately
 export const dynamic = 'force-dynamic';
@@ -71,16 +72,23 @@ export default async function HomePage() {
     orderBy: { sortOrder: 'asc' },
   });
 
+  // 6. Fetch Gender Sections (For Him, For Her, Unisex)
+  const [himSection, herSection, unisexSection] = await Promise.all([
+    getGenderSection('HIM'),
+    getGenderSection('HER'),
+    getGenderSection('UNISEX'),
+  ]);
+
   return (
     <div className="w-full">
       {/* 1. Hero Banner (Clean, No Text Clutter, Reduced Height) */}
       <HeroBanner initialBanner={heroBanner as any} />
 
-      {/* 2. 6 Core Luxury Categories */}
+      {/* 2. 4 Core Luxury Categories */}
       <CategoriesSection categories={categories as any} />
 
-      {/* 3. Curated Fragrance Worlds: For Him, For Her, Unisex (Matching Image 2) */}
-      <GenderSections />
+      {/* 3. Curated Fragrance Worlds: For Him, For Her, Unisex */}
+      <GenderSections initialSections={[himSection, herSection, unisexSection]} />
 
       {/* 4. Featured Royal Products */}
       <FeaturedProductsSection

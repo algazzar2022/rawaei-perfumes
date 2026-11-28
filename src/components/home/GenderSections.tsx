@@ -1,59 +1,88 @@
 'use client';
 
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { useLanguage } from '@/context/LanguageContext';
+import { GenderSectionData } from '@/lib/genderSections';
 
-export default function GenderSections() {
+interface GenderSectionsProps {
+  initialSections?: GenderSectionData[];
+}
+
+export default function GenderSections({ initialSections }: GenderSectionsProps) {
   const { direction, t } = useLanguage();
   const isRtl = direction === 'rtl';
 
-  // The 3 curated fragrance worlds matching Image 2
+  const [sections, setSections] = useState<GenderSectionData[]>(initialSections || []);
+
+  useEffect(() => {
+    if (!initialSections || initialSections.length === 0) {
+      fetch('/api/admin/gender-sections')
+        .then((res) => res.json())
+        .then((data) => {
+          if (data.sections && data.sections.length > 0) {
+            setSections(data.sections);
+          }
+        })
+        .catch(console.error);
+    } else {
+      setSections(initialSections);
+    }
+  }, [initialSections]);
+
+  const him = sections.find((s) => s.gender === 'HIM');
+  const her = sections.find((s) => s.gender === 'HER');
+  const unisex = sections.find((s) => s.gender === 'UNISEX');
+
+  // The 3 curated fragrance worlds
   const collections = [
     {
       id: 'for-him',
       num: '01',
-      titleAr: 'For Him',
-      titleEn: 'For Him',
-      tagAr: 'تشكيلة رجالية',
-      tagEn: 'COLLECTION',
-      scentsAr: 'عطور رجالية فاخرة',
-      scentsEn: 'MEN COLLECTION',
+      titleAr: him?.titleAr || 'For Him',
+      titleEn: him?.titleEn || 'For Him',
+      tagAr: him?.badgeAr || 'تشكيلة رجالية',
+      tagEn: him?.badgeEn || 'MEN COLLECTION',
+      scentsAr: him?.descAr || 'عطور رجالية فاخرة',
+      scentsEn: him?.descEn || 'MEN COLLECTION',
       link: '/perfumes/for-him',
-      image: '/logo.png',
+      image:
+        him?.image || 'https://images.unsplash.com/photo-1523293182086-7651a899d37f?q=80&w=800',
     },
     {
       id: 'for-her',
       num: '02',
-      titleAr: 'For Her',
-      titleEn: 'For Her',
-      tagAr: 'تشكيلة نسائية',
-      tagEn: 'COLLECTION',
-      scentsAr: 'عطور نسائية فاخرة',
-      scentsEn: 'WOMEN COLLECTION',
+      titleAr: her?.titleAr || 'For Her',
+      titleEn: her?.titleEn || 'For Her',
+      tagAr: her?.badgeAr || 'تشكيلة نسائية',
+      tagEn: her?.badgeEn || 'WOMEN COLLECTION',
+      scentsAr: her?.descAr || 'عطور نسائية فاخرة',
+      scentsEn: her?.descEn || 'WOMEN COLLECTION',
       link: '/perfumes/for-her',
-      image: '/logo.png',
+      image:
+        her?.image || 'https://images.unsplash.com/photo-1588405748880-12d1d2a59f75?q=80&w=800',
     },
     {
       id: 'unisex',
       num: '03',
-      titleAr: 'Unisex',
-      titleEn: 'Unisex',
-      tagAr: 'تشكيلة للجنسين',
-      tagEn: 'COLLECTION',
-      scentsAr: 'عطور للجنسين فاخرة',
-      scentsEn: 'UNISEX COLLECTION',
+      titleAr: unisex?.titleAr || 'Unisex',
+      titleEn: unisex?.titleEn || 'Unisex',
+      tagAr: unisex?.badgeAr || 'تشكيلة للجنسين',
+      tagEn: unisex?.badgeEn || 'UNISEX COLLECTION',
+      scentsAr: unisex?.descAr || 'عطور للجنسين فاخرة',
+      scentsEn: unisex?.descEn || 'UNISEX COLLECTION',
       link: '/perfumes/unisex',
-      image: '/logo.png',
+      image:
+        unisex?.image || 'https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?q=80&w=800',
     },
   ];
 
   return (
     <section className="py-12 sm:py-20 bg-[#FAF7F2] relative overflow-hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Section Header matching Image 2 */}
+        {/* Section Header */}
         <div className="text-center max-w-3xl mx-auto mb-8 sm:mb-14 space-y-2.5 sm:space-y-3">
           <div className="inline-flex items-center gap-2 text-[11px] sm:text-xs font-bold text-[#98702B] uppercase tracking-[0.2em] sm:tracking-[0.25em]">
             <span className="w-5 sm:w-6 h-[1.5px] bg-[#C49A45]" />
@@ -77,7 +106,7 @@ export default function GenderSections() {
           </div>
         </div>
 
-        {/* 3 Luxury Cards: Horizontal touch-scroll snap on mobile, 3-column grid on tablet & desktop */}
+        {/* 3 Luxury Cards */}
         <div className="flex md:grid md:grid-cols-3 gap-4 sm:gap-6 lg:gap-8 overflow-x-auto md:overflow-visible pb-4 md:pb-0 snap-x snap-mandatory scrollbar-none no-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0">
           {collections.map((item) => (
             <Link
@@ -85,7 +114,7 @@ export default function GenderSections() {
               href={item.link}
               className="group relative w-[80vw] max-w-[320px] flex-shrink-0 md:w-auto md:flex-shrink md:max-w-none snap-center h-[420px] sm:h-[480px] lg:h-[560px] rounded-[24px] sm:rounded-[32px] overflow-hidden bg-[#EFECE6] border border-[#C49A45]/30 hover:border-[#C49A45] transition-all duration-500 shadow-md hover:shadow-2xl flex flex-col justify-between p-5 sm:p-7"
             >
-              {/* Background Model Photo */}
+              {/* Background Photo */}
               <div className="absolute inset-0">
                 <Image
                   src={item.image}
@@ -93,6 +122,7 @@ export default function GenderSections() {
                   fill
                   className="object-cover object-center group-hover:scale-105 transition-transform duration-700 ease-out"
                   sizes="(max-width: 768px) 80vw, 33vw"
+                  unoptimized={Boolean(item.image?.startsWith('data:'))}
                 />
 
                 {/* Layered Gradient for Contrast and High Readability */}
@@ -120,9 +150,9 @@ export default function GenderSections() {
                   {item.titleAr}
                 </h3>
 
-                {/* Bottom Row: Scents Count + Pill Button */}
+                {/* Bottom Row: Scents / Desc + Pill Button */}
                 <div className="pt-2 flex items-center justify-between gap-2 sm:gap-3 border-t border-white/15">
-                  <span className="text-[10px] sm:text-xs font-bold text-[#DFC27A] uppercase tracking-wider">
+                  <span className="text-[10px] sm:text-xs font-bold text-[#DFC27A] uppercase tracking-wider line-clamp-1 max-w-[150px]">
                     {t(item.scentsAr, item.scentsEn)}
                   </span>
 

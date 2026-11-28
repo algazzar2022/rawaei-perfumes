@@ -350,6 +350,7 @@ export default function AdminGenderSectionsPage() {
                       alt={formData.titleAr || 'صورة القسم'}
                       fill
                       className="object-cover"
+                      unoptimized={Boolean(formData.image?.startsWith('data:'))}
                     />
                   ) : (
                     <div className="w-full h-full flex flex-col items-center justify-center text-neutral-400 gap-1 text-xs">
@@ -410,6 +411,7 @@ export default function AdminGenderSectionsPage() {
                       alt={sec.titleAr}
                       fill
                       className="object-cover group-hover:scale-105 transition-transform duration-500"
+                      unoptimized={Boolean(sec.image?.startsWith('data:'))}
                     />
                   ) : (
                     <div className="w-full h-full flex flex-col items-center justify-center text-neutral-400 gap-1 text-xs">
