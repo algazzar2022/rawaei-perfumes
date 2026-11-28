@@ -191,14 +191,15 @@ export async function compressVideo(
         URL.revokeObjectURL(videoUrl);
 
         const ext = selectedMime.includes('mp4') ? '.mp4' : '.webm';
-        const blob = new Blob(chunks, { type: selectedMime });
+        const cleanMime = ext === '.mp4' ? 'video/mp4' : 'video/webm';
+        const blob = new Blob(chunks, { type: cleanMime });
 
         // If compressed blob is smaller than original, use it!
         // If original was already tiny, keep original.
         if (blob.size < originalSize) {
           const cleanName = file.name.replace(/\.[^/.]+$/, '') + '-optimized' + ext;
           const compressedFile = new File([blob], cleanName, {
-            type: selectedMime,
+            type: cleanMime,
             lastModified: Date.now(),
           });
 

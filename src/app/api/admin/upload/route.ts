@@ -81,7 +81,8 @@ export async function POST(req: NextRequest) {
 
     // 2. Fallback if Cloudinary is not yet configured:
     // Inform the admin and provide instructions or base64 preview for instant testing
-    const base64 = `data:${file.type};base64,${buffer.toString('base64')}`;
+    const cleanType = file.type ? file.type.split(';')[0].trim() : (isVideo ? 'video/mp4' : 'image/jpeg');
+    const base64 = `data:${cleanType};base64,${buffer.toString('base64')}`;
     return NextResponse.json({
       success: true,
       url: base64,

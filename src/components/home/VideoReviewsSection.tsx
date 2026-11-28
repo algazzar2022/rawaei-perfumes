@@ -7,6 +7,9 @@ import {
   ChevronLeft,
   ChevronRight,
   Play,
+  Pause,
+  Volume2,
+  VolumeX,
   Sparkles,
   Star,
   X,
@@ -30,7 +33,7 @@ const DEFAULT_VIDEO_REVIEWS: VideoReviewDto[] = [
     quoteAr: 'ريحتك حلوة كل يوم فعلاً.. ثبات فظيع وتغليف ملكي يفوق الوصف!',
     quoteEn: 'Unbelievable longevity and royal packaging beyond words!',
     badgeText: 'REAL REVIEW',
-    videoUrl: 'https://assets.mixkit.co/videos/preview/mixkit-perfume-bottle-and-rose-petals-41611-large.mp4',
+    videoUrl: 'https://res.cloudinary.com/demo/video/upload/elephants.mp4',
     posterImage: 'https://images.unsplash.com/photo-1547887537-6158d64c35b3?q=80&w=600&auto=format&fit=crop',
     platform: 'REELS',
     productTag: 'عطر رويال بلاك الملكي',
@@ -45,7 +48,7 @@ const DEFAULT_VIDEO_REVIEWS: VideoReviewDto[] = [
     quoteAr: 'الفوحان في الصيف والمناسبات لا يضاهى، أكثر من 18 ساعة ثبات حقيقي.',
     quoteEn: 'Incredible projection, more than 18 hours of true performance.',
     badgeText: 'تجربة موثقة',
-    videoUrl: 'https://assets.mixkit.co/videos/preview/mixkit-hands-holding-a-small-perfume-bottle-41614-large.mp4',
+    videoUrl: 'https://res.cloudinary.com/demo/video/upload/sea_turtle.mp4',
     posterImage: 'https://images.unsplash.com/photo-1523293182086-7651a899d37f?q=80&w=600&auto=format&fit=crop',
     platform: 'SHORTS',
     productTag: 'عطر بيور عنبر',
@@ -60,7 +63,7 @@ const DEFAULT_VIDEO_REVIEWS: VideoReviewDto[] = [
     quoteAr: 'أجمل بوكس هدايا استلمته، الفخامة والزيوت العطرية واضحة من أول رشة.',
     quoteEn: 'Most luxurious gift box I have ever received, pure quality from first spray.',
     badgeText: 'REAL REVIEW',
-    videoUrl: 'https://assets.mixkit.co/videos/preview/mixkit-perfume-bottle-and-flowers-41612-large.mp4',
+    videoUrl: 'https://res.cloudinary.com/demo/video/upload/dog.mp4',
     posterImage: 'https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?q=80&w=600&auto=format&fit=crop',
     platform: 'TIKTOK',
     productTag: 'بوكس التميز الملكي',
@@ -76,7 +79,81 @@ export default function VideoReviewsSection({ initialReviews = [] }: VideoReview
     initialReviews && initialReviews.length > 0 ? initialReviews : DEFAULT_VIDEO_REVIEWS
   );
   const [activeReviewIndex, setActiveReviewIndex] = useState<number | null>(null);
+  const [isMuted, setIsMuted] = useState(false);
+  const [isPlaying, setIsPlaying] = useState(true);
+  const [showPlayIcon, setShowPlayIcon] = useState(false);
+  const modalVideoRef = useRef<HTMLVideoElement>(null);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    async function loadReviews() {
+      try {
+        const res = await fetch('/api/video-reviews');
+        const data = await res.json();
+        if (data.reviews && data.reviews.length > 0) {
+          setReviews(data.reviews);
+        }
+      } catch (err) {
+        console.error('Failed to load video reviews:', err);
+      }
+    }
+    if (!initialReviews.length) {
+      loadReviews();
+    }
+  }, [initialReviews]);
+
+  // Autoplay video immediately when modal opens or active review changes
+  useEffect(() => {
+    if (activeReviewIndex !== null) {
+      setIsPlaying(true);
+      const timer = setTimeout(() => {
+        const vid = modalVideoRef.current;
+        if (vid) {
+          vid.currentTime = 0;
+          vid.muted = isMuted;
+          const playPromise = vid.play();
+          if (playPromise !== undefined) {
+            playPromise
+              .then(() => {
+                setIsPlaying(true);
+              })
+              .catch((err) => {
+                console.log('Autoplay unmuted blocked by browser policy, falling back to muted:', err);
+                // Modern browsers require muted autoplay on dynamic element mount
+                vid.muted = true;
+                setIsMuted(true);
+                vid.play().then(() => setIsPlaying(true)).catch((e) => {
+                  console.error('Muted autoplay failed:', e);
+                  setIsPlaying(false);
+                });
+              });
+          }
+        }
+      }, 50);
+      return () => clearTimeout(timer);
+    }
+  }, [activeReviewIndex]);
+
+  const togglePlayPause = () => {
+    const vid = modalVideoRef.current;
+    if (!vid) return;
+    if (vid.paused) {
+      vid.play();
+      setIsPlaying(true);
+    } else {
+      vid.pause();
+      setIsPlaying(false);
+    }
+    setShowPlayIcon(true);
+    setTimeout(() => setShowPlayIcon(false), 700);
+  };
+
+  const toggleMute = () => {
+    const vid = modalVideoRef.current;
+    if (!vid) return;
+    vid.muted = !vid.muted;
+    setIsMuted(vid.muted);
+  };
 
   useEffect(() => {
     async function loadReviews() {
@@ -240,13 +317,10 @@ export default function VideoReviewsSection({ initialReviews = [] }: VideoReview
               </div>
 
               {/* Center Play Indicator Button */}
-              <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-20 flex flex-col items-center gap-2 pointer-events-none">
-                <div className="w-16 h-16 rounded-full bg-gradient-to-tr from-[#C49A45] via-[#DFC27A] to-[#C49A45] text-black flex items-center justify-center shadow-2xl group-hover:scale-115 transition-transform duration-300">
+              <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-20 pointer-events-none">
+                <div className="w-16 h-16 sm:w-18 sm:h-18 rounded-full bg-gradient-to-tr from-[#C49A45] via-[#DFC27A] to-[#C49A45] text-black flex items-center justify-center shadow-2xl group-hover:scale-110 transition-transform duration-300">
                   <Play className="w-7 h-7 fill-black ml-0.5 text-black" />
                 </div>
-                <span className="text-[11px] font-black text-white px-3 py-1 rounded-full bg-black/70 backdrop-blur-sm border border-white/20 opacity-90 group-hover:opacity-100 transition-opacity shadow-md">
-                  اضغط للمشاهدة 🎬
-                </span>
               </div>
 
               {/* Bottom Row: Author Name + Quote Preview + Platform */}
@@ -343,19 +417,52 @@ export default function VideoReviewsSection({ initialReviews = [] }: VideoReview
                 </div>
               </div>
 
-              {/* Close Button */}
-              <button
-                type="button"
-                onClick={() => setActiveReviewIndex(null)}
-                className="w-9 h-9 rounded-full bg-black/60 hover:bg-red-600 text-white border border-white/20 flex items-center justify-center transition-all shadow-lg cursor-pointer flex-shrink-0"
-                title="إغلاق الفيديو"
-              >
-                <X className="w-5 h-5" />
-              </button>
+              {/* Top Controls: Mute/Unmute & Close */}
+              <div className="flex items-center gap-2 flex-shrink-0">
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    toggleMute();
+                  }}
+                  className="w-9 h-9 rounded-full bg-black/60 hover:bg-[#C49A45] hover:text-black text-white border border-white/20 flex items-center justify-center transition-all shadow-lg cursor-pointer"
+                  title={isMuted ? 'تشغيل الصوت' : 'كتم الصوت'}
+                >
+                  {isMuted ? (
+                    <VolumeX className="w-4 h-4 text-amber-300" />
+                  ) : (
+                    <Volume2 className="w-4 h-4 text-white" />
+                  )}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setActiveReviewIndex(null)}
+                  className="w-9 h-9 rounded-full bg-black/60 hover:bg-red-600 text-white border border-white/20 flex items-center justify-center transition-all shadow-lg cursor-pointer"
+                  title="إغلاق الفيديو"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
             </div>
 
             {/* Video Player Area */}
             <div className="relative w-full h-full bg-black flex items-center justify-center overflow-hidden">
+              {/* Floating Unmute Hint Banner when audio is muted */}
+              {isMuted && (
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    toggleMute();
+                  }}
+                  className="absolute top-20 left-1/2 -translate-x-1/2 z-30 px-3.5 py-1.5 rounded-full bg-black/80 backdrop-blur-md border border-[#DFC27A]/60 text-white text-[11px] font-bold flex items-center gap-2 shadow-2xl hover:bg-black transition-all cursor-pointer animate-pulse"
+                >
+                  <VolumeX className="w-3.5 h-3.5 text-[#DFC27A]" />
+                  <span>انقر لتشغيل الصوت 🔊</span>
+                </button>
+              )}
+
               {(() => {
                 const parsed = parseVideoUrl(activeReview.videoUrl);
 
@@ -364,7 +471,7 @@ export default function VideoReviewsSection({ initialReviews = [] }: VideoReview
                     <iframe
                       src={parsed.src}
                       className="w-full h-full object-cover"
-                      allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                       allowFullScreen
                     />
                   );
@@ -393,15 +500,36 @@ export default function VideoReviewsSection({ initialReviews = [] }: VideoReview
 
                 if (parsed.src) {
                   return (
-                    <video
-                      key={activeReview.id}
-                      src={parsed.src}
-                      autoPlay
-                      controls
-                      playsInline
-                      loop
-                      className="w-full h-full object-cover bg-black"
-                    />
+                    <div
+                      className="relative w-full h-full cursor-pointer flex items-center justify-center select-none"
+                      onClick={togglePlayPause}
+                    >
+                      <video
+                        ref={modalVideoRef}
+                        key={activeReview.id}
+                        src={parsed.src}
+                        autoPlay
+                        playsInline
+                        loop
+                        muted={isMuted}
+                        onPlay={() => setIsPlaying(true)}
+                        onPause={() => setIsPlaying(false)}
+                        className="w-full h-full object-cover bg-black"
+                      />
+
+                      {/* Center Play/Pause Flash Overlay Indicator */}
+                      {(!isPlaying || showPlayIcon) && (
+                        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-20 pointer-events-none transition-all duration-200">
+                          <div className="w-16 h-16 rounded-full bg-black/70 backdrop-blur-md border border-white/20 flex items-center justify-center text-white shadow-2xl">
+                            {isPlaying ? (
+                              <Pause className="w-7 h-7 text-white" />
+                            ) : (
+                              <Play className="w-7 h-7 fill-white text-white ml-1" />
+                            )}
+                          </div>
+                        </div>
+                      )}
+                    </div>
                   );
                 }
 

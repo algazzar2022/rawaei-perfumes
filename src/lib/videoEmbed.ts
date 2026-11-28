@@ -14,7 +14,24 @@ export function parseVideoUrl(rawUrl?: string | null): VideoEmbedResult {
     return { type: 'empty', src: '' };
   }
 
-  const url = rawUrl.trim();
+  let url = rawUrl.trim();
+
+  // Clean data URIs: ensure no parameter with comma (like codecs="avc1,mp4a...") breaks the data scheme parser
+  if (url.startsWith('data:video/')) {
+    const base64Marker = ';base64,';
+    const base64Index = url.indexOf(base64Marker);
+    if (base64Index !== -1) {
+      const headerPart = url.substring(0, base64Index);
+      const dataPart = url.substring(base64Index + base64Marker.length);
+      const match = headerPart.match(/^data:video\/([a-zA-Z0-9_-]+)/);
+      const format = match && match[1] ? match[1] : 'mp4';
+      url = `data:video/${format};base64,${dataPart}`;
+    }
+    return {
+      type: 'html5',
+      src: url,
+    };
+  }
 
   // 1. YouTube Shorts or normal YouTube (youtube.com/shorts/..., youtu.be/..., youtube.com/watch?v=...)
   const ytMatch = url.match(
@@ -24,7 +41,7 @@ export function parseVideoUrl(rawUrl?: string | null): VideoEmbedResult {
     const videoId = ytMatch[1];
     return {
       type: 'youtube',
-      src: `https://www.youtube.com/embed/${videoId}?autoplay=1&mute=0&controls=1&rel=0&playsinline=1&modestbranding=1`,
+      src: `https://www.youtube.com/embed/${videoId}?autoplay=1&mute=0&enablejsapi=1&controls=1&rel=0&playsinline=1&modestbranding=1`,
       thumbnailUrl: `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`,
       videoId,
     };
