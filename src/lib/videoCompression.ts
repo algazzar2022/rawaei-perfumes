@@ -51,29 +51,32 @@ export async function compressVideo(
     };
   }
 
+  // If the file is already under Vercel's limit (<= 4.2 MB), keep the original file as-is!
+  // This guarantees 100% crystal-clear video quality, original audio pitch, and flawless sync with zero re-encoding loss.
+  if (originalSize <= 4.2 * 1024 * 1024) {
+    return {
+      file,
+      originalSize,
+      compressedSize: originalSize,
+      savedPercent: 0,
+      duration: 0,
+      width: 0,
+      height: 0,
+    };
+  }
+
   // If browser does not support MediaRecorder, fallback
   if (typeof window.MediaRecorder === 'undefined') {
-    if (originalSize <= 4.2 * 1024 * 1024) {
-      return {
-        file,
-        originalSize,
-        compressedSize: originalSize,
-        savedPercent: 0,
-        duration: 0,
-        width: 0,
-        height: 0,
-      };
-    }
     throw new Error(
-      `المتصفح الحالي لا يدعم تسجيل وضغط الفيديو تلقائياً. يُرجى استخدام متصفح حديث (مثل Chrome, Edge, Safari) أو لصق رابط الفيديو مباشرة.`
+      `حجم الفيديو (${formatBytes(originalSize)}) أكبر من 4.2 ميجابايت والمتصفح الحالي لا يدعم ضغط الفيديو تلقائياً. يُرجى اختيار ملف بحجم أصغر من 4.2MB أو لصق رابط الفيديو المباشر من يوتيوب شورتس.`
     );
   }
 
   const {
     maxWidth = 720,
     maxHeight = 1280,
-    targetMaxMB = 3.2,
-    fps = 24,
+    targetMaxMB = 3.6,
+    fps = 30,
     onProgress,
   } = options;
 
@@ -127,7 +130,7 @@ export async function compressVideo(
       if (!ctx) throw new Error('فشل تهيئة معالج الفيديو');
 
       ctx.imageSmoothingEnabled = true;
-      ctx.imageSmoothingQuality = 'medium';
+      ctx.imageSmoothingQuality = 'high';
 
       // 5. Capture Stream from Canvas
       const canvasStream = (canvas as any).captureStream ? (canvas as any).captureStream(fps) : null;
@@ -230,10 +233,10 @@ export async function compressVideo(
         }
       };
 
-      // 10. Start playback and frame recording
+      // 10. Start playback and frame recording (1.0x real-time for pristine 1:1 audio & video sync)
       recorder.start(100); // chunk every 100ms
       video.currentTime = 0;
-      video.playbackRate = 1.5; // 1.5x accelerated transcoding for faster compression
+      video.playbackRate = 1.0; // Keep natural speed to avoid pitch distortion or desynchronization
 
       const renderFrame = () => {
         if (video.paused || video.ended) return;
@@ -276,7 +279,7 @@ export async function compressVideo(
         if (recorder.state === 'recording') {
           recorder.stop();
         }
-      }, Math.max(30000, (duration / 1.5) * 1000 + 5000));
+      }, Math.max(30000, duration * 1000 + 5000));
     } catch (err) {
       if (videoUrl) URL.revokeObjectURL(videoUrl);
       if (animFrameId) cancelAnimationFrame(animFrameId);

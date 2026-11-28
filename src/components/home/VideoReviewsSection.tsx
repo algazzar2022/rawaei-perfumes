@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import {
@@ -10,12 +10,10 @@ import {
   Pause,
   Volume2,
   VolumeX,
-  Sparkles,
   Star,
   X,
   ShoppingBag,
   ArrowRight,
-  CheckCircle2,
 } from 'lucide-react';
 import { VideoReviewDto } from '@/lib/types';
 import { useLanguage } from '@/context/LanguageContext';
@@ -74,17 +72,22 @@ const DEFAULT_VIDEO_REVIEWS: VideoReviewDto[] = [
 ];
 
 export default function VideoReviewsSection({ initialReviews = [] }: VideoReviewsSectionProps) {
-  const { language, direction, t } = useLanguage();
+  const { t } = useLanguage();
   const [reviews, setReviews] = useState<VideoReviewDto[]>(
     initialReviews && initialReviews.length > 0 ? initialReviews : DEFAULT_VIDEO_REVIEWS
   );
-  const [activeReviewIndex, setActiveReviewIndex] = useState<number | null>(null);
+
+  // In-place playing card index (null = no video is currently playing)
+  const [playingIndex, setPlayingIndex] = useState<number | null>(null);
   const [isMuted, setIsMuted] = useState(false);
-  const [isPlaying, setIsPlaying] = useState(true);
+  const [isVideoPlaying, setIsVideoPlaying] = useState(false);
   const [showPlayIcon, setShowPlayIcon] = useState(false);
-  const modalVideoRef = useRef<HTMLVideoElement>(null);
+
+  const videoRefs = useRef<{ [key: number]: HTMLVideoElement | null }>({});
   const scrollContainerRef = useRef<HTMLDivElement>(null);
+  const sectionRef = useRef<HTMLElement>(null);
 
+  // Fetch reviews from database
   useEffect(() => {
     async function loadReviews() {
       try {
@@ -102,97 +105,143 @@ export default function VideoReviewsSection({ initialReviews = [] }: VideoReview
     }
   }, [initialReviews]);
 
-  // Autoplay video immediately when modal opens or active review changes
-  useEffect(() => {
-    if (activeReviewIndex !== null) {
-      setIsPlaying(true);
-      const timer = setTimeout(() => {
-        const vid = modalVideoRef.current;
+  // Stop video and reset to start point (currentTime = 0)
+  const stopAndReset = useCallback(() => {
+    setPlayingIndex((currentIdx) => {
+      if (currentIdx !== null) {
+        const vid = videoRefs.current[currentIdx];
         if (vid) {
+          vid.pause();
           vid.currentTime = 0;
-          vid.muted = isMuted;
-          const playPromise = vid.play();
-          if (playPromise !== undefined) {
-            playPromise
-              .then(() => {
-                setIsPlaying(true);
-              })
-              .catch((err) => {
-                console.log('Autoplay unmuted blocked by browser policy, falling back to muted:', err);
-                // Modern browsers require muted autoplay on dynamic element mount
-                vid.muted = true;
-                setIsMuted(true);
-                vid.play().then(() => setIsPlaying(true)).catch((e) => {
-                  console.error('Muted autoplay failed:', e);
-                  setIsPlaying(false);
-                });
-              });
-          }
         }
-      }, 50);
-      return () => clearTimeout(timer);
-    }
-  }, [activeReviewIndex]);
-
-  const togglePlayPause = () => {
-    const vid = modalVideoRef.current;
-    if (!vid) return;
-    if (vid.paused) {
-      vid.play();
-      setIsPlaying(true);
-    } else {
-      vid.pause();
-      setIsPlaying(false);
-    }
-    setShowPlayIcon(true);
-    setTimeout(() => setShowPlayIcon(false), 700);
-  };
-
-  const toggleMute = () => {
-    const vid = modalVideoRef.current;
-    if (!vid) return;
-    vid.muted = !vid.muted;
-    setIsMuted(vid.muted);
-  };
-
-  useEffect(() => {
-    async function loadReviews() {
-      try {
-        const res = await fetch('/api/video-reviews');
-        const data = await res.json();
-        if (data.reviews && data.reviews.length > 0) {
-          setReviews(data.reviews);
-        }
-      } catch (err) {
-        console.error('Failed to load video reviews:', err);
       }
-    }
-    if (!initialReviews.length) {
-      loadReviews();
-    }
-  }, [initialReviews]);
+      return null;
+    });
+    setIsVideoPlaying(false);
+  }, []);
 
-  // Keyboard navigation for modal (Esc to close, Arrow keys to navigate)
+  // When scrolling (vertically on page or horizontally in carousel), immediately close video and reset to 0:00
   useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (activeReviewIndex === null) return;
-      if (e.key === 'Escape') setActiveReviewIndex(null);
-      if (e.key === 'ArrowRight') handlePrev();
-      if (e.key === 'ArrowLeft') handleNext();
+    if (playingIndex === null) return;
+
+    const startScrollY = typeof window !== 'undefined' ? window.scrollY : 0;
+    const startScrollX = scrollContainerRef.current ? scrollContainerRef.current.scrollLeft : 0;
+
+    const handleWindowScroll = () => {
+      const diff = Math.abs(window.scrollY - startScrollY);
+      if (diff > 25) {
+        stopAndReset();
+      }
     };
 
-    if (activeReviewIndex !== null) {
-      document.body.style.overflow = 'hidden';
-      window.addEventListener('keydown', handleKeyDown);
-    } else {
-      document.body.style.overflow = '';
+    const handleContainerScroll = () => {
+      if (!scrollContainerRef.current) return;
+      const diff = Math.abs(scrollContainerRef.current.scrollLeft - startScrollX);
+      if (diff > 25) {
+        stopAndReset();
+      }
+    };
+
+    window.addEventListener('scroll', handleWindowScroll, { passive: true });
+    const container = scrollContainerRef.current;
+    if (container) {
+      container.addEventListener('scroll', handleContainerScroll, { passive: true });
     }
 
     return () => {
-      document.body.style.overflow = '';
-      window.removeEventListener('keydown', handleKeyDown);
+      window.removeEventListener('scroll', handleWindowScroll);
+      if (container) {
+        container.removeEventListener('scroll', handleContainerScroll);
+      }
     };
-  }, [activeReviewIndex, reviews.length]);
+  }, [playingIndex, stopAndReset]);
+
+  // Also stop and reset if the section scrolls out of the viewport
+  useEffect(() => {
+    if (playingIndex === null || !sectionRef.current) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) {
+            stopAndReset();
+          }
+        });
+      },
+      { threshold: 0.15 }
+    );
+
+    observer.observe(sectionRef.current);
+    return () => observer.disconnect();
+  }, [playingIndex, stopAndReset]);
+
+  // Handle clicking on a video card
+  const handleCardClick = (idx: number) => {
+    // If clicking the currently playing card, toggle play / pause
+    if (playingIndex === idx) {
+      const vid = videoRefs.current[idx];
+      if (vid) {
+        if (vid.paused) {
+          vid.play().then(() => setIsVideoPlaying(true)).catch(console.error);
+        } else {
+          vid.pause();
+          setIsVideoPlaying(false);
+        }
+        setShowPlayIcon(true);
+        setTimeout(() => setShowPlayIcon(false), 600);
+      }
+      return;
+    }
+
+    // If switching from another playing card, pause and reset the old one first
+    if (playingIndex !== null && playingIndex !== idx) {
+      const oldVid = videoRefs.current[playingIndex];
+      if (oldVid) {
+        oldVid.pause();
+        oldVid.currentTime = 0;
+      }
+    }
+
+    // Set new active playing card
+    setPlayingIndex(idx);
+    setIsVideoPlaying(true);
+
+    // Start playing video in place
+    setTimeout(() => {
+      const newVid = videoRefs.current[idx];
+      if (newVid) {
+        newVid.currentTime = 0;
+        newVid.muted = isMuted;
+        const playPromise = newVid.play();
+        if (playPromise !== undefined) {
+          playPromise
+            .then(() => {
+              setIsVideoPlaying(true);
+            })
+            .catch((err) => {
+              console.log('Unmuted playback blocked by browser, falling back to muted:', err);
+              newVid.muted = true;
+              setIsMuted(true);
+              newVid.play().then(() => setIsVideoPlaying(true)).catch(console.error);
+            });
+        }
+      }
+    }, 50);
+  };
+
+  // Toggle audio mute / unmute
+  const toggleMute = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (playingIndex !== null) {
+      const vid = videoRefs.current[playingIndex];
+      if (vid) {
+        vid.muted = !vid.muted;
+        setIsMuted(vid.muted);
+      }
+    } else {
+      setIsMuted(!isMuted);
+    }
+  };
 
   const scrollTowardsLeft = () => {
     if (scrollContainerRef.current) {
@@ -206,24 +255,16 @@ export default function VideoReviewsSection({ initialReviews = [] }: VideoReview
     }
   };
 
-  const activeReview = activeReviewIndex !== null ? reviews[activeReviewIndex] : null;
-
-  const handleNext = () => {
-    if (activeReviewIndex === null) return;
-    setActiveReviewIndex((prev) => (prev! + 1) % reviews.length);
-  };
-
-  const handlePrev = () => {
-    if (activeReviewIndex === null) return;
-    setActiveReviewIndex((prev) => (prev! - 1 + reviews.length) % reviews.length);
-  };
-
   if (!reviews || reviews.length === 0) {
     return null;
   }
 
   return (
-    <section className="py-12 sm:py-24 bg-[#F8F5EF] relative overflow-hidden border-t border-[#C49A45]/20">
+    <section
+      ref={sectionRef}
+      className="py-12 sm:py-24 bg-[#F8F5EF] relative overflow-hidden border-t border-[#C49A45]/20"
+      dir="rtl"
+    >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
         <div className="flex flex-col lg:flex-row lg:items-end justify-between mb-8 sm:mb-12 gap-4 sm:gap-6">
@@ -280,304 +321,210 @@ export default function VideoReviewsSection({ initialReviews = [] }: VideoReview
           className="flex gap-4 sm:gap-6 overflow-x-auto pb-4 pt-2 scrollbar-none no-scrollbar snap-x snap-mandatory -mx-4 px-4 sm:mx-0 sm:px-0"
           style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
         >
-          {reviews.map((rev, idx) => (
-            <div
-              key={rev.id || idx}
-              onClick={() => setActiveReviewIndex(idx)}
-              className="group relative flex-shrink-0 w-[230px] sm:w-[270px] lg:w-[290px] h-[410px] sm:h-[480px] lg:h-[520px] rounded-[24px] sm:rounded-[30px] overflow-hidden bg-black border-2 border-[#1E1E1E] hover:border-[#C49A45] transition-all duration-300 shadow-xl cursor-pointer snap-start flex flex-col justify-between p-4 sm:p-5 select-none"
-            >
-              {/* Background Poster Image */}
-              <div className="absolute inset-0">
-                <Image
-                  src={rev.posterImage}
-                  alt={rev.authorName}
-                  fill
-                  className="object-cover object-center transition-transform duration-700 group-hover:scale-105"
-                  sizes="300px"
-                />
+          {reviews.map((rev, idx) => {
+            const isPlayingThis = playingIndex === idx;
+            const parsed = parseVideoUrl(rev.videoUrl);
 
-                {/* Glassmorphic Gradient Overlay */}
-                <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-black/50 transition-opacity duration-300 group-hover:from-black/95" />
-              </div>
-
-              {/* 1. Top Story Bar inside Card */}
-              <div className="relative z-10 flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/60 backdrop-blur-md border border-white/20 text-[10px] font-bold text-[#DFC27A]">
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#C49A45] animate-pulse" />
-                    <span>{rev.badgeText || 'REAL REVIEW'}</span>
-                  </span>
-                </div>
-
-                {rev.authorHandle && (
-                  <span className="text-[11px] font-semibold text-white/90 drop-shadow" dir="ltr">
-                    {rev.authorHandle}
-                  </span>
-                )}
-              </div>
-
-              {/* Center Play Indicator Button */}
-              <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-20 pointer-events-none">
-                <div className="w-16 h-16 sm:w-18 sm:h-18 rounded-full bg-gradient-to-tr from-[#C49A45] via-[#DFC27A] to-[#C49A45] text-black flex items-center justify-center shadow-2xl group-hover:scale-110 transition-transform duration-300">
-                  <Play className="w-7 h-7 fill-black ml-0.5 text-black" />
-                </div>
-              </div>
-
-              {/* Bottom Row: Author Name + Quote Preview + Platform */}
-              <div className="relative z-10 space-y-1.5 pt-2">
-                <div className="flex items-center gap-1 text-amber-400">
-                  {[...Array(5)].map((_, i) => (
-                    <Star key={i} className="w-3 h-3 fill-amber-400 text-amber-400" />
-                  ))}
-                  <span className="text-[10px] text-white/80 font-bold mr-1">5.0</span>
-                </div>
-
-                <p className="text-xs text-white/90 font-medium line-clamp-2 leading-relaxed drop-shadow">
-                  &ldquo;{rev.quoteAr}&rdquo;
-                </p>
-
-                <div className="flex items-center justify-between pt-1 border-t border-white/10">
-                  <h4 className="text-xs sm:text-sm font-black text-white drop-shadow-md">
-                    {rev.authorName}
-                  </h4>
-                  <span className="text-[10px] font-black tracking-wider text-[#DFC27A] uppercase bg-black/40 px-2 py-0.5 rounded-md border border-[#DFC27A]/30">
-                    {rev.platform || 'REELS'}
-                  </span>
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* ============================================================== */}
-      {/* 2. FULLSCREEN REEL LIGHTBOX MODAL (OPENS ON CLICK)             */}
-      {/* ============================================================== */}
-      {activeReview && (
-        <div
-          className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-6 animate-in fade-in duration-200"
-          onClick={() => setActiveReviewIndex(null)}
-          dir="rtl"
-        >
-          {/* Previous / Next Desktop Navigation Arrows */}
-          {reviews.length > 1 && (
-            <>
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  handlePrev();
-                }}
-                className="hidden md:flex absolute right-6 top-1/2 -translate-y-1/2 z-50 w-12 h-12 rounded-full bg-white/10 hover:bg-[#C49A45] hover:text-black text-white border border-white/20 items-center justify-center transition-all shadow-xl cursor-pointer"
-                title="السابق"
+            return (
+              <div
+                key={rev.id || idx}
+                onClick={() => handleCardClick(idx)}
+                className={`group relative flex-shrink-0 w-[240px] sm:w-[280px] lg:w-[300px] h-[420px] sm:h-[490px] lg:h-[530px] rounded-[24px] sm:rounded-[30px] overflow-hidden bg-black border-2 transition-all duration-300 shadow-xl cursor-pointer snap-start flex flex-col justify-between p-4 sm:p-5 select-none ${
+                  isPlayingThis
+                    ? 'border-[#C49A45] shadow-[0_0_25px_rgba(196,154,69,0.35)] ring-2 ring-[#C49A45]/40'
+                    : 'border-[#1E1E1E] hover:border-[#C49A45]/70'
+                }`}
               >
-                <ChevronRight className="w-6 h-6" />
-              </button>
-
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  handleNext();
-                }}
-                className="hidden md:flex absolute left-6 top-1/2 -translate-y-1/2 z-50 w-12 h-12 rounded-full bg-white/10 hover:bg-[#C49A45] hover:text-black text-white border border-white/20 items-center justify-center transition-all shadow-xl cursor-pointer"
-                title="التالي"
-              >
-                <ChevronLeft className="w-6 h-6" />
-              </button>
-            </>
-          )}
-
-          {/* Reel Frame Container (9:16 Vertical Phone Aspect Ratio) */}
-          <div
-            className="relative w-full max-w-[390px] sm:max-w-[420px] h-[88vh] max-h-[760px] rounded-3xl overflow-hidden bg-black border-2 border-[#C49A45]/50 shadow-2xl flex flex-col justify-between"
-            onClick={(e) => e.stopPropagation()}
-          >
-            {/* Top Bar Header inside Modal */}
-            <div className="absolute top-0 inset-x-0 z-30 p-4 bg-gradient-to-b from-black/90 via-black/50 to-transparent flex items-center justify-between gap-3">
-              <div className="flex items-center gap-2.5">
-                <div className="w-10 h-10 rounded-full bg-gradient-to-tr from-[#DFC27A] to-[#C49A45] p-0.5 flex-shrink-0">
-                  <div className="w-full h-full rounded-full bg-neutral-900 flex items-center justify-center text-xs font-black text-[#DFC27A]">
-                    {activeReview.authorName.charAt(0)}
-                  </div>
+                {/* 1. Background Poster Image (always mounted behind video) */}
+                <div className="absolute inset-0 z-0">
+                  <Image
+                    src={rev.posterImage}
+                    alt={rev.authorName}
+                    fill
+                    className={`object-cover object-center transition-transform duration-700 ${
+                      !isPlayingThis ? 'group-hover:scale-105' : ''
+                    }`}
+                    sizes="320px"
+                  />
+                  {/* Subtle gradient overlays */}
+                  <div
+                    className={`absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-black/60 transition-opacity duration-300 ${
+                      isPlayingThis ? 'from-black/95 via-transparent to-black/70' : 'group-hover:from-black/95'
+                    }`}
+                  />
                 </div>
 
-                <div>
-                  <div className="flex items-center gap-1.5">
-                    <h3 className="text-sm font-black text-white drop-shadow">
-                      {activeReview.authorName}
-                    </h3>
-                    <CheckCircle2 className="w-3.5 h-3.5 text-[#DFC27A] fill-[#DFC27A]" />
-                  </div>
-                  {activeReview.authorHandle && (
-                    <span className="text-[11px] text-white/80 font-mono" dir="ltr">
-                      {activeReview.authorHandle}
-                    </span>
-                  )}
-                </div>
-              </div>
-
-              {/* Top Controls: Mute/Unmute & Close */}
-              <div className="flex items-center gap-2 flex-shrink-0">
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    toggleMute();
-                  }}
-                  className="w-9 h-9 rounded-full bg-black/60 hover:bg-[#C49A45] hover:text-black text-white border border-white/20 flex items-center justify-center transition-all shadow-lg cursor-pointer"
-                  title={isMuted ? 'تشغيل الصوت' : 'كتم الصوت'}
-                >
-                  {isMuted ? (
-                    <VolumeX className="w-4 h-4 text-amber-300" />
-                  ) : (
-                    <Volume2 className="w-4 h-4 text-white" />
-                  )}
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setActiveReviewIndex(null)}
-                  className="w-9 h-9 rounded-full bg-black/60 hover:bg-red-600 text-white border border-white/20 flex items-center justify-center transition-all shadow-lg cursor-pointer"
-                  title="إغلاق الفيديو"
-                >
-                  <X className="w-5 h-5" />
-                </button>
-              </div>
-            </div>
-
-            {/* Video Player Area */}
-            <div className="relative w-full h-full bg-black flex items-center justify-center overflow-hidden">
-              {/* Floating Unmute Hint Banner when audio is muted */}
-              {isMuted && (
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    toggleMute();
-                  }}
-                  className="absolute top-20 left-1/2 -translate-x-1/2 z-30 px-3.5 py-1.5 rounded-full bg-black/80 backdrop-blur-md border border-[#DFC27A]/60 text-white text-[11px] font-bold flex items-center gap-2 shadow-2xl hover:bg-black transition-all cursor-pointer animate-pulse"
-                >
-                  <VolumeX className="w-3.5 h-3.5 text-[#DFC27A]" />
-                  <span>انقر لتشغيل الصوت 🔊</span>
-                </button>
-              )}
-
-              {(() => {
-                const parsed = parseVideoUrl(activeReview.videoUrl);
-
-                if (parsed.type === 'youtube') {
-                  return (
-                    <iframe
-                      src={parsed.src}
-                      className="w-full h-full object-cover"
-                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                      allowFullScreen
-                    />
-                  );
-                }
-
-                if (parsed.type === 'instagram') {
-                  return (
-                    <iframe
-                      src={parsed.src}
-                      className="w-full h-full"
-                      allowFullScreen
-                    />
-                  );
-                }
-
-                if (parsed.type === 'vimeo') {
-                  return (
-                    <iframe
-                      src={parsed.src}
-                      className="w-full h-full"
-                      allow="autoplay; fullscreen"
-                      allowFullScreen
-                    />
-                  );
-                }
-
-                if (parsed.src) {
-                  return (
-                    <div
-                      className="relative w-full h-full cursor-pointer flex items-center justify-center select-none"
-                      onClick={togglePlayPause}
-                    >
+                {/* 2. Inline Video Player Layer (active when user clicked this card) */}
+                {isPlayingThis && (
+                  <div className="absolute inset-0 z-10 bg-black">
+                    {parsed.type === 'youtube' ? (
+                      <iframe
+                        src={parsed.src}
+                        className="w-full h-full object-cover"
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                        allowFullScreen
+                      />
+                    ) : parsed.type === 'instagram' ? (
+                      <iframe src={parsed.src} className="w-full h-full" allowFullScreen />
+                    ) : parsed.type === 'vimeo' ? (
+                      <iframe
+                        src={parsed.src}
+                        className="w-full h-full"
+                        allow="autoplay; fullscreen"
+                        allowFullScreen
+                      />
+                    ) : (
                       <video
-                        ref={modalVideoRef}
-                        key={activeReview.id}
+                        ref={(el) => {
+                          videoRefs.current[idx] = el;
+                        }}
                         src={parsed.src}
                         autoPlay
                         playsInline
                         loop
                         muted={isMuted}
-                        onPlay={() => setIsPlaying(true)}
-                        onPause={() => setIsPlaying(false)}
+                        onPlay={() => setIsVideoPlaying(true)}
+                        onPause={() => setIsVideoPlaying(false)}
                         className="w-full h-full object-cover bg-black"
                       />
+                    )}
+                  </div>
+                )}
 
-                      {/* Center Play/Pause Flash Overlay Indicator */}
-                      {(!isPlaying || showPlayIcon) && (
-                        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-20 pointer-events-none transition-all duration-200">
-                          <div className="w-16 h-16 rounded-full bg-black/70 backdrop-blur-md border border-white/20 flex items-center justify-center text-white shadow-2xl">
-                            {isPlaying ? (
-                              <Pause className="w-7 h-7 text-white" />
-                            ) : (
-                              <Play className="w-7 h-7 fill-white text-white ml-1" />
-                            )}
-                          </div>
-                        </div>
-                      )}
+                {/* 3. Top Story Bar inside Card */}
+                <div className="relative z-20 flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-1.5">
+                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/60 backdrop-blur-md border border-white/20 text-[10px] font-bold text-[#DFC27A]">
+                      <span
+                        className={`w-1.5 h-1.5 rounded-full bg-[#C49A45] ${
+                          isPlayingThis ? 'animate-ping' : 'animate-pulse'
+                        }`}
+                      />
+                      <span>
+                        {isPlayingThis
+                          ? t('جاري المشاهدة', 'PLAYING')
+                          : rev.badgeText || 'REAL REVIEW'}
+                      </span>
+                    </span>
+                  </div>
+
+                  {/* When playing: Sound Toggle & Stop/Reset Button */}
+                  {isPlayingThis ? (
+                    <div className="flex items-center gap-1.5" onClick={(e) => e.stopPropagation()}>
+                      <button
+                        type="button"
+                        onClick={toggleMute}
+                        className="w-8 h-8 rounded-full bg-black/75 hover:bg-[#C49A45] text-white hover:text-black border border-white/20 flex items-center justify-center transition-all shadow-md cursor-pointer"
+                        title={isMuted ? 'تشغيل الصوت' : 'كتم الصوت'}
+                      >
+                        {isMuted ? (
+                          <VolumeX className="w-3.5 h-3.5 text-amber-300" />
+                        ) : (
+                          <Volume2 className="w-3.5 h-3.5 text-white" />
+                        )}
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          stopAndReset();
+                        }}
+                        className="w-8 h-8 rounded-full bg-black/75 hover:bg-red-600 text-white border border-white/20 flex items-center justify-center transition-all shadow-md cursor-pointer"
+                        title="إيقاف الفيديو والرجوع للبداية"
+                      >
+                        <X className="w-3.5 h-3.5" />
+                      </button>
                     </div>
-                  );
-                }
+                  ) : (
+                    rev.authorHandle && (
+                      <span className="text-[11px] font-semibold text-white/90 drop-shadow" dir="ltr">
+                        {rev.authorHandle}
+                      </span>
+                    )
+                  )}
+                </div>
 
-                // Fallback: poster image with play hint
-                return (
-                  <div className="relative w-full h-full">
-                    <Image
-                      src={activeReview.posterImage}
-                      alt={activeReview.authorName}
-                      fill
-                      className="object-cover"
-                    />
+                {/* 4. Center Play Indicator Button (Shown when not playing, or flash on play/pause) */}
+                {!isPlayingThis ? (
+                  <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-20 pointer-events-none">
+                    <div className="w-16 h-16 sm:w-18 sm:h-18 rounded-full bg-gradient-to-tr from-[#C49A45] via-[#DFC27A] to-[#C49A45] text-black flex items-center justify-center shadow-2xl group-hover:scale-110 transition-transform duration-300">
+                      <Play className="w-7 h-7 fill-black ml-0.5 text-black" />
+                    </div>
                   </div>
-                );
-              })()}
-            </div>
+                ) : (
+                  (!isVideoPlaying || showPlayIcon) && (
+                    <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-20 pointer-events-none transition-all duration-200">
+                      <div className="w-16 h-16 rounded-full bg-black/70 backdrop-blur-md border border-white/25 flex items-center justify-center text-white shadow-2xl">
+                        {isVideoPlaying ? (
+                          <Pause className="w-7 h-7 text-white" />
+                        ) : (
+                          <Play className="w-7 h-7 fill-white text-white ml-1" />
+                        )}
+                      </div>
+                    </div>
+                  )
+                )}
 
-            {/* Bottom Overlay Info & Shoppable Perfume Link */}
-            <div className="absolute bottom-0 inset-x-0 z-30 p-5 bg-gradient-to-t from-black via-black/85 to-transparent space-y-3 pointer-events-auto">
-              <div className="flex items-center gap-1 text-amber-400">
-                {[...Array(5)].map((_, i) => (
-                  <Star key={i} className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
-                ))}
-                <span className="text-xs text-white font-bold mr-1.5">5.0 / 5.0</span>
+                {/* 5. Floating Unmute Hint Banner when card is playing muted */}
+                {isPlayingThis && isMuted && (
+                  <div
+                    className="absolute top-16 left-1/2 -translate-x-1/2 z-20 pointer-events-auto"
+                    onClick={toggleMute}
+                  >
+                    <button
+                      type="button"
+                      className="px-3 py-1 rounded-full bg-black/85 backdrop-blur-md border border-[#DFC27A]/70 text-white text-[10px] font-bold flex items-center gap-1.5 shadow-xl hover:bg-black transition-all cursor-pointer animate-pulse whitespace-nowrap"
+                    >
+                      <VolumeX className="w-3 h-3 text-[#DFC27A]" />
+                      <span>انقر لتشغيل الصوت 🔊</span>
+                    </button>
+                  </div>
+                )}
+
+                {/* 6. Bottom Row: Rating + Quote + Author Name + Platform / Shoppable Tag */}
+                <div className="relative z-20 space-y-1.5 pt-2">
+                  <div className="flex items-center gap-1 text-amber-400">
+                    {[...Array(5)].map((_, i) => (
+                      <Star key={i} className="w-3 h-3 fill-amber-400 text-amber-400" />
+                    ))}
+                    <span className="text-[10px] text-white/80 font-bold mr-1">5.0</span>
+                  </div>
+
+                  <p className="text-xs text-white/95 font-medium line-clamp-2 leading-relaxed drop-shadow">
+                    &ldquo;{rev.quoteAr}&rdquo;
+                  </p>
+
+                  <div className="flex items-center justify-between pt-1 border-t border-white/10">
+                    <h4 className="text-xs sm:text-sm font-black text-white drop-shadow-md">
+                      {rev.authorName}
+                    </h4>
+                    <span className="text-[10px] font-black tracking-wider text-[#DFC27A] uppercase bg-black/50 px-2 py-0.5 rounded-md border border-[#DFC27A]/30">
+                      {rev.platform || 'REELS'}
+                    </span>
+                  </div>
+
+                  {/* Shoppable perfume tag */}
+                  {rev.productTag && (
+                    <div className="pt-1" onClick={(e) => e.stopPropagation()}>
+                      <Link
+                        href="/perfumes"
+                        className="gold-button w-full py-1.5 px-3 rounded-lg text-[11px] font-black text-black flex items-center justify-between shadow-md hover:brightness-105 transition-all"
+                      >
+                        <div className="flex items-center gap-1.5 min-w-0">
+                          <ShoppingBag className="w-3.5 h-3.5 text-black flex-shrink-0" />
+                          <span className="truncate">تسوق: {rev.productTag}</span>
+                        </div>
+                        <ArrowRight className="w-3.5 h-3.5 text-black rtl:rotate-180 flex-shrink-0" />
+                      </Link>
+                    </div>
+                  )}
+                </div>
               </div>
-
-              <blockquote className="text-xs sm:text-sm text-white font-medium leading-relaxed drop-shadow">
-                &ldquo;{activeReview.quoteAr}&rdquo;
-              </blockquote>
-
-              {/* Shoppable Product Link Button */}
-              {activeReview.productTag && (
-                <Link
-                  href={`/perfumes`}
-                  onClick={() => setActiveReviewIndex(null)}
-                  className="gold-button w-full py-2.5 px-4 rounded-xl text-xs font-black text-black flex items-center justify-between shadow-lg hover:brightness-105 transition-all"
-                >
-                  <div className="flex items-center gap-2 min-w-0">
-                    <ShoppingBag className="w-4 h-4 text-black flex-shrink-0" />
-                    <span className="truncate">تسوق: {activeReview.productTag}</span>
-                  </div>
-                  <ArrowRight className="w-4 h-4 text-black rtl:rotate-180 flex-shrink-0" />
-                </Link>
-              )}
-            </div>
-          </div>
+            );
+          })}
         </div>
-      )}
+      </div>
     </section>
   );
 }
