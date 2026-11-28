@@ -18,6 +18,8 @@ import {
   Film,
   Eye,
   Camera,
+  Copy,
+  ExternalLink,
 } from 'lucide-react';
 import { VideoReviewDto } from '@/lib/types';
 import MediaUploader from '@/components/admin/MediaUploader';
@@ -35,6 +37,14 @@ export default function AdminVideoReviewsPage() {
   const [editingReview, setEditingReview] = useState<VideoReviewDto | null>(null);
   const [saving, setSaving] = useState(false);
   const [videoInputMode, setVideoInputMode] = useState<'URL' | 'UPLOAD'>('URL');
+  const [copiedId, setCopiedId] = useState<string | null>(null);
+
+  const copyVideoLink = (id: string) => {
+    const url = `${window.location.origin}/api/video-reviews/${id}/video`;
+    navigator.clipboard.writeText(url);
+    setCopiedId(id);
+    setTimeout(() => setCopiedId(null), 2000);
+  };
 
   const [formData, setFormData] = useState({
     authorName: '',
@@ -611,7 +621,32 @@ export default function AdminVideoReviewsPage() {
                       <span className="font-black text-black">{rev.sortOrder}</span>
                     </div>
 
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-1.5">
+                      {/* Open Video in New Tab */}
+                      <a
+                        href={`/api/video-reviews/${rev.id}/video`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="p-2 rounded-xl bg-amber-50 hover:bg-[#C49A45] text-[#98702B] hover:text-black border border-[#DFC27A]/40 transition-all shadow-sm cursor-pointer"
+                        title="مشاهدة / فتح رابط الفيديو المباشر"
+                      >
+                        <ExternalLink className="w-4 h-4" />
+                      </a>
+
+                      {/* Copy Direct Video URL */}
+                      <button
+                        type="button"
+                        onClick={() => copyVideoLink(rev.id)}
+                        className="p-2 rounded-xl bg-neutral-100 hover:bg-neutral-800 text-neutral-700 hover:text-white border border-neutral-300 transition-all shadow-sm cursor-pointer"
+                        title={copiedId === rev.id ? 'تم نسخ الرابط!' : 'نسخ رابط الفيديو'}
+                      >
+                        {copiedId === rev.id ? (
+                          <Check className="w-4 h-4 text-emerald-600" />
+                        ) : (
+                          <Copy className="w-4 h-4" />
+                        )}
+                      </button>
+
                       <button
                         onClick={() => openEditForm(rev)}
                         className="p-2 rounded-xl bg-blue-50 hover:bg-blue-600 text-blue-700 hover:text-white border border-blue-200 transition-all shadow-sm cursor-pointer"

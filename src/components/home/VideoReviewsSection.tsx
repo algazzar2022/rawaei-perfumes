@@ -352,6 +352,9 @@ export default function VideoReviewsSection({ initialReviews = [] }: VideoReview
           {reviews.map((rev, idx) => {
             const isPlayingThis = playingIndex === idx;
             const parsed = parseVideoUrl(rev.videoUrl);
+            const videoSrc = rev.id && rev.videoUrl?.startsWith('data:video/')
+              ? `/api/video-reviews/${rev.id}/video`
+              : parsed.src;
 
             // Localized Author Name and Quote
             const authorName = isEn
@@ -423,7 +426,7 @@ export default function VideoReviewsSection({ initialReviews = [] }: VideoReview
                         ref={(el) => {
                           videoRefs.current[idx] = el;
                         }}
-                        src={parsed.src}
+                        src={videoSrc}
                         autoPlay
                         playsInline
                         loop
