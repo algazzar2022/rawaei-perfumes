@@ -84,23 +84,28 @@ export default function VideoReviewsSection({ initialReviews = [] }: VideoReview
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const sectionRef = useRef<HTMLElement>(null);
 
-  // Fetch reviews from database
+  // Sync when initialReviews changes from server
+  useEffect(() => {
+    if (initialReviews && initialReviews.length > 0) {
+      setReviews(initialReviews);
+    }
+  }, [initialReviews]);
+
+  // Always fetch latest reviews from database on mount so any newly added video appears immediately
   useEffect(() => {
     async function loadReviews() {
       try {
-        const res = await fetch('/api/video-reviews');
+        const res = await fetch('/api/video-reviews', { cache: 'no-store' });
         const data = await res.json();
-        if (data.reviews && data.reviews.length > 0) {
+        if (data.reviews && Array.isArray(data.reviews) && data.reviews.length > 0) {
           setReviews(data.reviews);
         }
       } catch (err) {
         console.error('Failed to load video reviews:', err);
       }
     }
-    if (!initialReviews.length) {
-      loadReviews();
-    }
-  }, [initialReviews]);
+    loadReviews();
+  }, []);
 
   // Stop video and reset to start point (currentTime = 0)
   const stopAndReset = useCallback(() => {
@@ -315,7 +320,7 @@ export default function VideoReviewsSection({ initialReviews = [] }: VideoReview
         {/* Video Cards Grid / Carousel */}
         <div
           ref={scrollContainerRef}
-          className="flex gap-4 sm:gap-6 overflow-x-auto pb-4 pt-2 scrollbar-none no-scrollbar snap-x snap-mandatory -mx-4 px-4 sm:mx-0 sm:px-0"
+          className="flex gap-4 sm:gap-6 overflow-x-auto pb-6 pt-2 scrollbar-none no-scrollbar snap-x snap-mandatory px-4 sm:px-0"
           style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
         >
           {reviews.map((rev, idx) => {
@@ -326,7 +331,7 @@ export default function VideoReviewsSection({ initialReviews = [] }: VideoReview
               <div
                 key={rev.id || idx}
                 onClick={() => handleCardClick(idx)}
-                className={`group relative flex-shrink-0 w-[240px] sm:w-[280px] lg:w-[300px] h-[420px] sm:h-[490px] lg:h-[530px] rounded-[24px] sm:rounded-[30px] overflow-hidden bg-black border-2 transition-all duration-300 shadow-xl cursor-pointer snap-start flex flex-col justify-between p-4 sm:p-5 select-none ${
+                className={`group relative flex-shrink-0 w-[240px] sm:w-[280px] lg:w-[300px] h-[420px] sm:h-[490px] lg:h-[530px] rounded-[24px] sm:rounded-[30px] overflow-hidden bg-black border-2 transition-all duration-300 shadow-xl cursor-pointer snap-start flex flex-col justify-between p-4 sm:p-5 select-none first:mr-1 sm:first:mr-0 ${
                   isPlayingThis
                     ? 'border-[#C49A45] shadow-[0_0_25px_rgba(196,154,69,0.35)] ring-2 ring-[#C49A45]/40'
                     : 'border-[#1E1E1E] hover:border-[#C49A45]/70'
@@ -504,6 +509,8 @@ export default function VideoReviewsSection({ initialReviews = [] }: VideoReview
               </div>
             );
           })}
+          {/* Spacer for comfortable trailing padding on mobile horizontal scroll */}
+          <div className="w-3 flex-shrink-0 sm:hidden" />
         </div>
       </div>
     </section>

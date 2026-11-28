@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { revalidatePath } from 'next/cache';
 import prisma from '@/lib/prisma';
 import { getCurrentUser } from '@/lib/auth';
 
@@ -36,6 +37,12 @@ export async function PUT(
       },
     });
 
+    try {
+      revalidatePath('/');
+    } catch (e) {
+      console.warn('Revalidate error:', e);
+    }
+
     return NextResponse.json({ success: true, review: updated });
   } catch (error: any) {
     console.error('Failed to update video review:', error);
@@ -58,6 +65,12 @@ export async function DELETE(
 
     const { id } = params;
     await prisma.videoReview.delete({ where: { id } });
+
+    try {
+      revalidatePath('/');
+    } catch (e) {
+      console.warn('Revalidate error:', e);
+    }
 
     return NextResponse.json({ success: true, message: 'تم الحذف بنجاح' });
   } catch (error: any) {

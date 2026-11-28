@@ -8,8 +8,9 @@ import PromotionalBanners from '@/components/home/PromotionalBanners';
 import VideoReviewsSection from '@/components/home/VideoReviewsSection';
 import { parseGenderSections } from '@/lib/genderSections';
 
-// Enable Incremental Static Regeneration (ISR): Edge cache for 30s for lightning fast loads
-export const revalidate = 30;
+// Dynamic rendering to ensure all newly added videos, banners and products appear instantly
+export const dynamic = 'force-dynamic';
+export const revalidate = 0;
 
 export default async function HomePage() {
   // Execute ALL homepage queries concurrently in a single parallel roundtrip

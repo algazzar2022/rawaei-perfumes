@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { revalidatePath } from 'next/cache';
 import prisma from '@/lib/prisma';
 import { getCurrentUser } from '@/lib/auth';
 
@@ -74,6 +75,12 @@ export async function POST(request: Request) {
         isActive: isActive !== undefined ? Boolean(isActive) : true,
       },
     });
+
+    try {
+      revalidatePath('/');
+    } catch (e) {
+      console.warn('Revalidate error:', e);
+    }
 
     return NextResponse.json({ success: true, review }, { status: 201 });
   } catch (error: any) {
