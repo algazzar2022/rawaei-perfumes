@@ -2,7 +2,6 @@
 
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import Image from 'next/image';
-import Link from 'next/link';
 import {
   ChevronLeft,
   ChevronRight,
@@ -12,8 +11,6 @@ import {
   VolumeX,
   Star,
   X,
-  ShoppingBag,
-  ArrowRight,
 } from 'lucide-react';
 import { VideoReviewDto } from '@/lib/types';
 import { useLanguage } from '@/context/LanguageContext';
@@ -503,22 +500,6 @@ export default function VideoReviewsSection({ initialReviews = [] }: VideoReview
                       {rev.platform || 'REELS'}
                     </span>
                   </div>
-
-                  {/* Shoppable perfume tag */}
-                  {rev.productTag && (
-                    <div className="pt-1" onClick={(e) => e.stopPropagation()}>
-                      <Link
-                        href="/perfumes"
-                        className="gold-button w-full py-1.5 px-3 rounded-lg text-[11px] font-black text-black flex items-center justify-between shadow-md hover:brightness-105 transition-all"
-                      >
-                        <div className="flex items-center gap-1.5 min-w-0">
-                          <ShoppingBag className="w-3.5 h-3.5 text-black flex-shrink-0" />
-                          <span className="truncate">تسوق: {rev.productTag}</span>
-                        </div>
-                        <ArrowRight className="w-3.5 h-3.5 text-black rtl:rotate-180 flex-shrink-0" />
-                      </Link>
-                    </div>
-                  )}
                 </div>
               </div>
             );
