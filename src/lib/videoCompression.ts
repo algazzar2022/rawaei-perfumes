@@ -51,9 +51,8 @@ export async function compressVideo(
     };
   }
 
-  // If the file is already under Vercel's limit (<= 4.2 MB), keep the original file as-is!
-  // This guarantees 100% crystal-clear video quality, original audio pitch, and flawless sync with zero re-encoding loss.
-  if (originalSize <= 4.2 * 1024 * 1024) {
+  // If the file is already very small (<= 1.2 MB), it's already ultra-light and fast
+  if (originalSize <= 1.2 * 1024 * 1024) {
     return {
       file,
       originalSize,
@@ -68,15 +67,15 @@ export async function compressVideo(
   // If browser does not support MediaRecorder, fallback
   if (typeof window.MediaRecorder === 'undefined') {
     throw new Error(
-      `حجم الفيديو (${formatBytes(originalSize)}) أكبر من 4.2 ميجابايت والمتصفح الحالي لا يدعم ضغط الفيديو تلقائياً. يُرجى اختيار ملف بحجم أصغر من 4.2MB أو لصق رابط الفيديو المباشر من يوتيوب شورتس.`
+      `حجم الفيديو (${formatBytes(originalSize)}) أكبر من الحد الأقصى والمتصفح الحالي لا يدعم ضغط الفيديو تلقائياً. يُرجى اختيار ملف بحجم أصغر من 4.2MB أو لصق رابط الفيديو المباشر من يوتيوب شورتس أو ريلز.`
     );
   }
 
   const {
     maxWidth = 720,
     maxHeight = 1280,
-    targetMaxMB = 3.6,
-    fps = 30,
+    targetMaxMB = 2.8,
+    fps = 25,
     onProgress,
   } = options;
 
@@ -84,15 +83,26 @@ export async function compressVideo(
     let videoUrl = '';
     let animFrameId: number | null = null;
     let audioCtx: AudioContext | null = null;
+    let videoElement: HTMLVideoElement | null = null;
+
+    const cleanup = () => {
+      if (animFrameId) cancelAnimationFrame(animFrameId);
+      if (audioCtx) (audioCtx as any).close().catch(() => {});
+      if (videoElement && videoElement.parentNode) videoElement.parentNode.removeChild(videoElement);
+      if (videoUrl) URL.revokeObjectURL(videoUrl);
+    };
 
     try {
       videoUrl = URL.createObjectURL(file);
       const video = document.createElement('video');
+      videoElement = video;
       video.src = videoUrl;
       video.preload = 'metadata';
       video.muted = false;
       video.playsInline = true;
       video.crossOrigin = 'anonymous';
+      video.style.cssText = 'position:fixed;top:-9999px;left:-9999px;opacity:0;pointer-events:none;';
+      document.body.appendChild(video);
 
       // 1. Wait for video metadata to load
       await new Promise<void>((res, rej) => {
@@ -189,9 +199,7 @@ export async function compressVideo(
 
       // 9. When compression completes
       recorder.onstop = () => {
-        if (animFrameId) cancelAnimationFrame(animFrameId);
-        if (audioCtx) audioCtx.close().catch(() => {});
-        URL.revokeObjectURL(videoUrl);
+        cleanup();
 
         const ext = selectedMime.includes('mp4') ? '.mp4' : '.webm';
         const cleanMime = ext === '.mp4' ? 'video/mp4' : 'video/webm';
@@ -281,9 +289,7 @@ export async function compressVideo(
         }
       }, Math.max(30000, duration * 1000 + 5000));
     } catch (err) {
-      if (videoUrl) URL.revokeObjectURL(videoUrl);
-      if (animFrameId) cancelAnimationFrame(animFrameId);
-      if (audioCtx) (audioCtx as any).close().catch(() => {});
+      cleanup();
       reject(err);
     }
   });

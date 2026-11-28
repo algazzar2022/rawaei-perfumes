@@ -55,8 +55,8 @@ export default function MediaUploader({
           const compressed = await compressVideo(file, {
             maxWidth: 720,
             maxHeight: 1280,
-            targetMaxMB: 3.2,
-            fps: 24,
+            targetMaxMB: 2.8,
+            fps: 25,
             onProgress: (percent) => setVideoProgress(percent),
           });
 
