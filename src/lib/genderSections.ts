@@ -49,6 +49,29 @@ export const DEFAULT_GENDER_SECTIONS: Record<'HIM' | 'HER' | 'UNISEX', Omit<Gend
   },
 };
 
+export function parseGenderSections(settingsMap: Record<string, string>): GenderSectionData[] {
+  const genders: Array<'HIM' | 'HER' | 'UNISEX'> = ['HIM', 'HER', 'UNISEX'];
+  return genders.map((gender) => {
+    const defaultData = DEFAULT_GENDER_SECTIONS[gender];
+    const key = `gender_section_${gender.toLowerCase()}`;
+    const rawVal = settingsMap[key];
+    if (rawVal) {
+      try {
+        const parsed = JSON.parse(rawVal);
+        return {
+          ...defaultData,
+          ...parsed,
+          gender,
+          link: defaultData.link,
+        };
+      } catch (err) {
+        console.error('Error parsing gender section setting:', err);
+      }
+    }
+    return defaultData;
+  });
+}
+
 export async function getGenderSection(gender: 'HIM' | 'HER' | 'UNISEX'): Promise<GenderSectionData> {
   const defaultData = DEFAULT_GENDER_SECTIONS[gender];
   try {

@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { revalidatePath } from 'next/cache';
 import prisma from '@/lib/prisma';
 import { getCurrentUser } from '@/lib/auth';
 import { DEFAULT_GENDER_SECTIONS, GenderSectionData } from '@/lib/genderSections';
@@ -95,6 +96,13 @@ export async function PUT(request: Request) {
         group: 'gender_sections',
       },
     });
+
+    try {
+      revalidatePath('/');
+      revalidatePath(`/perfumes/${gender.toLowerCase()}`);
+    } catch (e) {
+      // Ignore in non-edge contexts
+    }
 
     return NextResponse.json({
       success: true,

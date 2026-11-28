@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { revalidatePath } from 'next/cache';
 import prisma from '@/lib/prisma';
 import { getCurrentUser } from '@/lib/auth';
 
@@ -51,6 +52,10 @@ export async function PUT(request: Request) {
         });
       }
     }
+
+    try {
+      revalidatePath('/');
+    } catch (e) {}
 
     return NextResponse.json({ success: true, message: 'تم حفظ الإعدادات بنجاح' });
   } catch (error: any) {
