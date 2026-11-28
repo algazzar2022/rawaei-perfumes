@@ -564,15 +564,6 @@ export default function AdminBannersPage() {
               />
             </div>
             <div className="space-y-1.5 sm:col-span-2">
-              <label className="text-black font-black block">الوصف بالعربية</label>
-              <input
-                type="text"
-                value={promoWide.subtitleAr || ''}
-                onChange={(e) => setPromoWide({ ...promoWide, subtitleAr: e.target.value })}
-                className="w-full bg-white border border-[#DFC27A]/40 rounded-xl px-4 py-2.5 text-xs text-black font-bold focus:outline-none focus:border-[#C49A45]"
-              />
-            </div>
-            <div className="space-y-1.5 sm:col-span-2">
               <MediaUploader
                 label="صورة البانر العريض (تضغط وترفع لكلاوديناري)"
                 value={promoWide.desktopImage || ''}

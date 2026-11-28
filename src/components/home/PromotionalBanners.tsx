@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { ArrowLeft, ArrowRight, Sparkles } from 'lucide-react';
+import { Sparkles } from 'lucide-react';
 import { BannerDto } from '@/lib/types';
 import { useLanguage } from '@/context/LanguageContext';
 
@@ -62,7 +62,7 @@ export default function PromotionalBanners({ initialBanners }: PromoBannersProps
                 <div className="absolute inset-0 bg-[#C49A45]/10 opacity-0 group-hover:opacity-100 transition-opacity" />
               </div>
 
-              <div className="relative z-10 space-y-2.5 sm:space-y-4">
+              <div className="relative z-10 space-y-2 sm:space-y-3">
                 <div className="inline-flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1 rounded-full bg-[#C49A45] text-black text-[11px] sm:text-xs font-black tracking-wide">
                   <Sparkles className="w-3 sm:w-3.5 h-3 sm:h-3.5" />
                   <span>{t('عرض الموسم الحصري', 'Exclusive Season Offer')}</span>
@@ -71,19 +71,6 @@ export default function PromotionalBanners({ initialBanners }: PromoBannersProps
                 <h3 className="text-xl sm:text-3xl lg:text-4xl font-black text-white group-hover:text-[#DFC27A] transition-colors leading-tight">
                   {language === 'ar' ? wideBanner.titleAr : wideBanner.titleEn || wideBanner.titleAr}
                 </h3>
-
-                {wideBanner.subtitleAr && (
-                  <p className="text-xs sm:text-base text-neutral-200 max-w-md leading-relaxed line-clamp-2 sm:line-clamp-none">
-                    {language === 'ar' ? wideBanner.subtitleAr : wideBanner.subtitleEn || wideBanner.subtitleAr}
-                  </p>
-                )}
-
-                <div className="pt-1 sm:pt-2">
-                  <span className="gold-button inline-flex items-center gap-2 px-5 sm:px-7 py-2.5 sm:py-3 rounded-full text-xs sm:text-sm font-bold shadow-lg">
-                    <span>{language === 'ar' ? wideBanner.buttonTextAr || 'احصل على العرض' : wideBanner.buttonTextEn || 'Claim Offer'}</span>
-                    {isRtl ? <ArrowLeft className="w-3.5 h-3.5 sm:w-4 sm:h-4" /> : <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4" />}
-                  </span>
-                </div>
               </div>
             </Link>
           )}
@@ -106,22 +93,13 @@ export default function PromotionalBanners({ initialBanners }: PromoBannersProps
                   <div className="absolute inset-0 bg-gradient-to-t from-black via-black/65 to-black/20" />
                 </div>
 
-                <div className="relative z-10 space-y-1.5 sm:space-y-2">
+                <div className="relative z-10 space-y-1 sm:space-y-1.5">
                   <span className="text-[10px] sm:text-[11px] font-bold tracking-wider text-[#DFC27A] uppercase truncate block">
                     {smallBanner1.titleEn}
                   </span>
                   <h4 className="text-lg sm:text-2xl font-black text-white group-hover:text-[#DFC27A] transition-colors leading-tight">
                     {language === 'ar' ? smallBanner1.titleAr : smallBanner1.titleEn}
                   </h4>
-                  {smallBanner1.subtitleAr && (
-                    <p className="text-[11px] sm:text-xs text-neutral-200 line-clamp-1">
-                      {language === 'ar' ? smallBanner1.subtitleAr : smallBanner1.subtitleEn}
-                    </p>
-                  )}
-                  <div className="pt-0.5 sm:pt-1 inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-bold text-[#DFC27A] group-hover:text-white">
-                    <span>{language === 'ar' ? smallBanner1.buttonTextAr || 'تسوق الآن' : smallBanner1.buttonTextEn || 'Shop Now'}</span>
-                    {isRtl ? <ArrowLeft className="w-3 h-3 sm:w-3.5 sm:h-3.5" /> : <ArrowRight className="w-3 h-3 sm:w-3.5 sm:h-3.5" />}
-                  </div>
                 </div>
               </Link>
             )}
@@ -142,22 +120,13 @@ export default function PromotionalBanners({ initialBanners }: PromoBannersProps
                   <div className="absolute inset-0 bg-gradient-to-t from-black via-black/65 to-black/20" />
                 </div>
 
-                <div className="relative z-10 space-y-1.5 sm:space-y-2">
+                <div className="relative z-10 space-y-1 sm:space-y-1.5">
                   <span className="text-[10px] sm:text-[11px] font-bold tracking-wider text-[#DFC27A] uppercase truncate block">
                     {smallBanner2.titleEn}
                   </span>
                   <h4 className="text-lg sm:text-2xl font-black text-white group-hover:text-[#DFC27A] transition-colors leading-tight">
                     {language === 'ar' ? smallBanner2.titleAr : smallBanner2.titleEn}
                   </h4>
-                  {smallBanner2.subtitleAr && (
-                    <p className="text-[11px] sm:text-xs text-neutral-200 line-clamp-1">
-                      {language === 'ar' ? smallBanner2.subtitleAr : smallBanner2.subtitleEn}
-                    </p>
-                  )}
-                  <div className="pt-0.5 sm:pt-1 inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-bold text-[#DFC27A] group-hover:text-white">
-                    <span>{language === 'ar' ? smallBanner2.buttonTextAr || 'استكشف الروائح' : smallBanner2.buttonTextEn || 'Explore Scents'}</span>
-                    {isRtl ? <ArrowLeft className="w-3 h-3 sm:w-3.5 sm:h-3.5" /> : <ArrowRight className="w-3 h-3 sm:w-3.5 sm:h-3.5" />}
-                  </div>
                 </div>
               </Link>
             )}
