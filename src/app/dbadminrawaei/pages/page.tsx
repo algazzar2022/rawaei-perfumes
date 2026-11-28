@@ -23,7 +23,12 @@ export default function AdminPagesManager() {
 
   const fetchPages = async () => {
     try {
-      const res = await fetch('/api/admin/pages');
+      const token = typeof window !== 'undefined' ? localStorage.getItem('rawaei_admin_token') : null;
+      const headers: Record<string, string> = {};
+      if (token) {
+        headers['Authorization'] = `Bearer ${token}`;
+      }
+      const res = await fetch('/api/admin/pages', { headers });
       const data = await res.json();
       const list = data.pages || [];
       setPages(list);
@@ -96,19 +101,33 @@ export default function AdminPagesManager() {
       try {
         if (!translatedTitleEn && titleAr.trim()) {
           const transTitle = await autoTranslate(titleAr.trim());
-          if (transTitle) translatedTitleEn = transTitle;
+          if (transTitle) {
+            translatedTitleEn = transTitle;
+            setTitleEn(transTitle);
+          }
         }
         if (!translatedContentEn && contentAr.trim()) {
           const transContent = await autoTranslate(contentAr.trim());
-          if (transContent) translatedContentEn = transContent;
+          if (transContent) {
+            translatedContentEn = transContent;
+            setContentEn(transContent);
+          }
         }
       } catch (transErr) {
         console.warn('Page translation warning:', transErr);
       }
 
+      const token = typeof window !== 'undefined' ? localStorage.getItem('rawaei_admin_token') : null;
+      const headers: Record<string, string> = {
+        'Content-Type': 'application/json',
+      };
+      if (token) {
+        headers['Authorization'] = `Bearer ${token}`;
+      }
+
       const res = await fetch('/api/admin/pages', {
         method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
+        headers,
         body: JSON.stringify({
           slug: selectedSlug,
           titleAr,
@@ -119,9 +138,20 @@ export default function AdminPagesManager() {
         }),
       });
 
-      if (!res.ok) throw new Error('فشل الحفظ');
+      const responseText = await res.text();
+      let data: any = {};
+      try {
+        data = JSON.parse(responseText);
+      } catch {
+        // response text not JSON
+      }
+
+      if (!res.ok) {
+        throw new Error(data.error || `فشل حفظ الصفحة (كود الخطأ: ${res.status})`);
+      }
+
       setMessage('تم حفظ ونشر محتوى الصفحة باللغتين بنجاح! ✨');
-      setTimeout(() => setMessage(null), 3000);
+      setTimeout(() => setMessage(null), 3500);
       fetchPages();
     } catch (err: any) {
       alert(err.message || 'خطأ أثناء حفظ الصفحة');
