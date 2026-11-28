@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useMemo } from 'react';
+import Image from 'next/image';
 import { SlidersHorizontal, ArrowUpDown, RotateCcw, Sparkles } from 'lucide-react';
 import ProductCard from './ProductCard';
 import { ProductDto } from '@/lib/types';
@@ -13,6 +14,7 @@ interface CatalogProps {
   subtitleEn: string;
   badgeAr?: string;
   badgeEn?: string;
+  image?: string;
   initialProducts: ProductDto[];
   fixedGender?: 'HIM' | 'HER' | 'UNISEX';
 }
@@ -24,6 +26,7 @@ export default function ProductCatalogView({
   subtitleEn,
   badgeAr,
   badgeEn,
+  image,
   initialProducts,
   fixedGender,
 }: CatalogProps) {
@@ -108,7 +111,13 @@ export default function ProductCatalogView({
     <div className="min-h-screen py-6 sm:py-12 bg-[#F8F5EF]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Page Header */}
-        <div className="relative rounded-2xl sm:rounded-3xl overflow-hidden p-5 sm:p-10 lg:p-12 mb-6 sm:mb-12 bg-white/90 border border-[#C49A45]/30 text-center shadow-sm">
+        <div className="relative rounded-2xl sm:rounded-3xl overflow-hidden p-5 sm:p-10 lg:p-12 mb-6 sm:mb-12 bg-white/95 border border-[#C49A45]/30 text-center shadow-sm">
+          {image && (
+            <div className="absolute inset-0 opacity-15 pointer-events-none">
+              <Image src={image} alt={titleAr} fill className="object-cover object-center" sizes="100vw" />
+              <div className="absolute inset-0 bg-gradient-to-t from-white via-white/80 to-white/60" />
+            </div>
+          )}
           <div className="relative z-10 max-w-2xl mx-auto space-y-2.5 sm:space-y-3">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#C49A45]/15 border border-[#C49A45]/30 text-[11px] sm:text-xs font-bold text-[#98702B]">
               <Sparkles className="w-3.5 h-3.5 text-[#C49A45]" />
