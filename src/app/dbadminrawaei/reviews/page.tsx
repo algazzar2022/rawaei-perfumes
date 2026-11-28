@@ -13,10 +13,16 @@ import {
   Star,
   Sparkles,
   ArrowRight,
+  Link2,
+  UploadCloud,
+  Film,
+  Eye,
+  Camera,
 } from 'lucide-react';
 import { VideoReviewDto } from '@/lib/types';
 import MediaUploader from '@/components/admin/MediaUploader';
 import { autoTranslate } from '@/lib/translate';
+import { parseVideoUrl } from '@/lib/videoEmbed';
 
 export default function AdminVideoReviewsPage() {
   const [reviews, setReviews] = useState<VideoReviewDto[]>([]);
@@ -28,6 +34,7 @@ export default function AdminVideoReviewsPage() {
   const [viewMode, setViewMode] = useState<'LIST' | 'FORM'>('LIST');
   const [editingReview, setEditingReview] = useState<VideoReviewDto | null>(null);
   const [saving, setSaving] = useState(false);
+  const [videoInputMode, setVideoInputMode] = useState<'URL' | 'UPLOAD'>('URL');
 
   const [formData, setFormData] = useState({
     authorName: '',
@@ -265,25 +272,150 @@ export default function AdminVideoReviewsPage() {
                 />
               </div>
 
+              {/* Video URL / Upload Dual Selector */}
+              <div className="space-y-3 sm:col-span-2 p-5 rounded-2xl bg-[#FAF8F5] border border-[#DFC27A]/50">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <label className="text-black font-black text-xs flex items-center gap-2">
+                    <Video className="w-4 h-4 text-[#98702B]" />
+                    <span>فيديو التجربة للمؤثر / العميل *</span>
+                  </label>
+
+                  {/* Mode Tabs */}
+                  <div className="inline-flex p-1 bg-white border border-[#DFC27A]/40 rounded-xl">
+                    <button
+                      type="button"
+                      onClick={() => setVideoInputMode('URL')}
+                      className={`px-3 py-1 rounded-lg text-xs font-black transition-all cursor-pointer ${
+                        videoInputMode === 'URL'
+                          ? 'bg-[#C49A45] text-black shadow-xs'
+                          : 'text-neutral-600 hover:text-black'
+                      }`}
+                    >
+                      🔗 رابط فيديو (يوتيوب شورتس / ريلز / MP4)
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setVideoInputMode('UPLOAD')}
+                      className={`px-3 py-1 rounded-lg text-xs font-black transition-all cursor-pointer ${
+                        videoInputMode === 'UPLOAD'
+                          ? 'bg-[#C49A45] text-black shadow-xs'
+                          : 'text-neutral-600 hover:text-black'
+                      }`}
+                    >
+                      📁 رفع ملف (أقل من 4.5MB)
+                    </button>
+                  </div>
+                </div>
+
+                {videoInputMode === 'URL' ? (
+                  <div className="space-y-2">
+                    <div className="relative">
+                      <input
+                        type="url"
+                        placeholder="ضع هنا رابط الفيديو (مثال: https://www.youtube.com/shorts/... أو https://instagram.com/reel/... أو رابط MP4 مباشر)"
+                        value={formData.videoUrl}
+                        onChange={(e) => {
+                          const val = e.target.value;
+                          setFormData((prev) => {
+                            const parsed = parseVideoUrl(val);
+                            let detectedPlatform = prev.platform;
+                            if (parsed.type === 'youtube') detectedPlatform = 'SHORTS';
+                            else if (parsed.type === 'instagram') detectedPlatform = 'REELS';
+                            return { ...prev, videoUrl: val, platform: detectedPlatform };
+                          });
+                        }}
+                        className="w-full bg-white border border-[#DFC27A]/60 rounded-xl px-4 py-3 text-xs text-black font-bold font-mono placeholder-neutral-400 focus:outline-none focus:border-[#C49A45] shadow-xs"
+                        dir="ltr"
+                      />
+                    </div>
+                    <p className="text-[11px] text-neutral-600 font-semibold">
+                      💡 <strong>موصى به:</strong> يمكنك وضع أي رابط من <strong>YouTube Shorts</strong> أو <strong>Instagram Reels</strong> أو أي رابط فيديو مباشر MP4 وسيعمل فوراً بأعلى جودة وبث فائق السرعة وبدون أي قيود حجم.
+                    </p>
+
+                    {/* Quick Button to auto-fill poster image from YouTube */}
+                    {(() => {
+                      const parsed = parseVideoUrl(formData.videoUrl);
+                      if (parsed.type === 'youtube' && parsed.thumbnailUrl) {
+                        return (
+                          <div className="p-3 bg-amber-50/80 border border-amber-200 rounded-xl flex items-center justify-between gap-3 text-xs">
+                            <span className="text-amber-950 font-bold">
+                              تم التعرف على فيديو يوتيوب بنجاح! هل تريد استخدام غلاف الفيديو الرسمي كصورة للبوستر؟
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => setFormData({ ...formData, posterImage: parsed.thumbnailUrl! })}
+                              className="px-3 py-1.5 bg-[#C49A45] text-black font-black rounded-lg hover:brightness-105 flex-shrink-0 cursor-pointer"
+                            >
+                              استخراج صورة الغلاف تلقائياً ✨
+                            </button>
+                          </div>
+                        );
+                      }
+                      return null;
+                    })()}
+
+                    {/* Live Preview of the Video URL */}
+                    {formData.videoUrl && (
+                      <div className="p-3 bg-white rounded-xl border border-[#DFC27A]/40 space-y-2">
+                        <span className="text-[11px] font-black text-black flex items-center gap-1.5">
+                          <Eye className="w-3.5 h-3.5 text-[#98702B]" />
+                          <span>معاينة تشغيل الفيديو:</span>
+                        </span>
+                        <div className="w-full max-w-xs mx-auto aspect-[9/16] rounded-xl overflow-hidden bg-black border border-neutral-800">
+                          {(() => {
+                            const parsed = parseVideoUrl(formData.videoUrl);
+                            if (parsed.type === 'youtube') {
+                              return (
+                                <iframe
+                                  src={parsed.src}
+                                  className="w-full h-full object-cover"
+                                  allow="autoplay; encrypted-media; picture-in-picture"
+                                  allowFullScreen
+                                />
+                              );
+                            }
+                            if (parsed.type === 'instagram') {
+                              return <iframe src={parsed.src} className="w-full h-full" allowFullScreen />;
+                            }
+                            return (
+                              <video
+                                src={parsed.src}
+                                controls
+                                playsInline
+                                className="w-full h-full object-cover"
+                              />
+                            );
+                          })()}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                ) : (
+                  <div className="space-y-2">
+                    <MediaUploader
+                      label="اختر ملف فيديو من جهازك (MP4 / WebM)"
+                      value={formData.videoUrl}
+                      onChange={(url) => setFormData({ ...formData, videoUrl: url })}
+                      acceptType="video"
+                      folder="reviews"
+                      placeholder="https://..."
+                    />
+                    <p className="text-[11px] text-neutral-500 font-semibold">
+                      ⚠️ ملاحظة: الحد الأقصى للملفات المرفوعة مباشرة من الجهاز هو 4.5 ميجابايت (حد السيرفر السحابي). للفيديوهات الأكبر حجماً، استخدم خيار <strong>"رابط فيديو"</strong> بالأعلى.
+                    </p>
+                  </div>
+                )}
+              </div>
+
+              {/* Poster Image */}
               <div className="space-y-1.5 sm:col-span-2">
                 <MediaUploader
-                  label="صورة غلاف الفيديو (Poster Image - يتم ضغطها ورفعها لكلاوديناري)"
+                  label="صورة غلاف الفيديو (Poster Image - تظهر كصورة المعاينة قبل تشغيل الفيديو)"
                   value={formData.posterImage}
                   onChange={(url) => setFormData({ ...formData, posterImage: url })}
                   acceptType="image"
                   folder="reviews"
-                  placeholder="https://res.cloudinary.com/..."
-                />
-              </div>
-
-              <div className="space-y-1.5 sm:col-span-2">
-                <MediaUploader
-                  label="ملف الفيديو (MP4 / WebM - يرفع مباشرة لكلاوديناري)"
-                  value={formData.videoUrl}
-                  onChange={(url) => setFormData({ ...formData, videoUrl: url })}
-                  acceptType="video"
-                  folder="reviews"
-                  placeholder="https://res.cloudinary.com/..."
+                  placeholder="https://..."
                 />
               </div>
 

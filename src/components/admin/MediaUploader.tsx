@@ -43,7 +43,16 @@ export default function MediaUploader({
     try {
       let fileToUpload = file;
 
-      // 1. If it's an image, compress it in the browser first!
+      // 1. If it's a video, check size limit before uploading to avoid Vercel 413
+      if (file.type.startsWith('video/')) {
+        if (file.size > 4.5 * 1024 * 1024) {
+          throw new Error(
+            `حجم الفيديو المختار (${formatBytes(file.size)}) يتجاوز الحد المسموح به للرفع عبر السيرفر (4.5 ميجابايت). يُرجى إما ضغط الفيديو أو اختيار 'كتابة رابط يدوي' لوضع رابط الفيديو المباشر من YouTube Shorts أو Instagram أو Cloudinary.`
+          );
+        }
+      }
+
+      // 2. If it's an image, compress it in the browser first!
       if (file.type.startsWith('image/')) {
         const compressed = await compressImage(file, 1600, 1600, 0.82);
         fileToUpload = compressed.file;
@@ -57,7 +66,7 @@ export default function MediaUploader({
         }
       }
 
-      // 2. Upload to Cloudinary backend route
+      // 3. Upload to backend route
       const formData = new FormData();
       formData.append('file', fileToUpload);
       formData.append('folder', folder);
@@ -67,7 +76,19 @@ export default function MediaUploader({
         body: formData,
       });
 
-      const data = await res.json();
+      const responseText = await res.text();
+      let data: any = {};
+      try {
+        data = JSON.parse(responseText);
+      } catch {
+        if (res.status === 413) {
+          throw new Error(
+            `حجم الملف كبير جداً (${formatBytes(file.size)}) وتجاوز الحد الأقصى للسيرفر (4.5 ميجابايت). يُرجى كتابة رابط الفيديو يدوياً.`
+          );
+        }
+        throw new Error(`خطأ في استجابة السيرفر (${res.status}): ${responseText.substring(0, 100)}`);
+      }
+
       if (!res.ok) {
         throw new Error(data.error || 'فشل رفع الملف إلى السيرفر');
       }
