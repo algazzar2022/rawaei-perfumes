@@ -255,7 +255,7 @@ export default function Footer() {
             {t('جميع الحقوق محفوظة 2026 © لشركة روائع للعطور', '© 2026 RAWAEI PERFUMES CO. All Rights Reserved.')}
           </div>
           <div>
-            تم التطوير بواسطة{' '}
+            {t('تم التطوير بواسطة', 'Developed by')}{' '}
             <a
               href="https://www.facebook.com/algazzar2015"
               target="_blank"
