@@ -3,7 +3,6 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { useLanguage } from '@/context/LanguageContext';
 import { GenderSectionData } from '@/lib/genderSections';
 
@@ -12,8 +11,7 @@ interface GenderSectionsProps {
 }
 
 export default function GenderSections({ initialSections }: GenderSectionsProps) {
-  const { direction, t } = useLanguage();
-  const isRtl = direction === 'rtl';
+  const { t } = useLanguage();
 
   const [sections, setSections] = useState<GenderSectionData[]>(initialSections || []);
 
@@ -150,20 +148,11 @@ export default function GenderSections({ initialSections }: GenderSectionsProps)
                   {item.titleAr}
                 </h3>
 
-                {/* Bottom Row: Scents / Desc + Pill Button */}
-                <div className="pt-2 flex items-center justify-between gap-2 sm:gap-3 border-t border-white/15">
-                  <span className="text-[10px] sm:text-xs font-bold text-[#DFC27A] uppercase tracking-wider line-clamp-1 max-w-[150px]">
+                {/* Description - Full text, clean & elegant */}
+                <div className="pt-2.5 border-t border-white/20">
+                  <p className="text-xs sm:text-sm text-neutral-100 font-medium leading-relaxed drop-shadow">
                     {t(item.scentsAr, item.scentsEn)}
-                  </span>
-
-                  <span className="inline-flex items-center gap-1.5 px-3 sm:px-4 py-1.5 sm:py-2 rounded-full bg-white/15 hover:bg-[#C49A45] text-white hover:text-black backdrop-blur-md border border-white/25 hover:border-[#C49A45] text-[11px] sm:text-xs font-bold transition-all shadow-md group-hover:scale-105">
-                    <span>{t('استكشف التشكيلة', 'Explore collection')}</span>
-                    {isRtl ? (
-                      <ArrowLeft className="w-3 h-3 sm:w-3.5 sm:h-3.5 group-hover:-translate-x-1 transition-transform" />
-                    ) : (
-                      <ArrowRight className="w-3 h-3 sm:w-3.5 sm:h-3.5 group-hover:translate-x-1 transition-transform" />
-                    )}
-                  </span>
+                  </p>
                 </div>
               </div>
             </Link>
