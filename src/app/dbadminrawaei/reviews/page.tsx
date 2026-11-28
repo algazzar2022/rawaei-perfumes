@@ -130,7 +130,7 @@ export default function AdminVideoReviewsPage() {
           const trans = await autoTranslate(formData.quoteAr.trim());
           if (trans) translatedQuoteEn = trans;
         }
-        if (!translatedNameEn && formData.authorName.trim()) {
+        if (formData.authorName.trim()) {
           const transName = await autoTranslate(formData.authorName.trim());
           if (transName) translatedNameEn = transName;
         }
@@ -256,8 +256,9 @@ export default function AdminVideoReviewsPage() {
             onSubmit={handleSubmit}
             className="bg-white rounded-3xl p-6 sm:p-8 border border-[#DFC27A]/40 shadow-sm space-y-6 text-xs"
           >
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
-              <div className="space-y-1.5">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+              {/* 1. Author Name (Arabic) */}
+              <div className="space-y-1.5 md:col-span-1">
                 <label className="text-black font-black text-xs block">اسم المؤثر / العميل (عربي) *</label>
                 <input
                   type="text"
@@ -267,22 +268,15 @@ export default function AdminVideoReviewsPage() {
                   onChange={(e) => setFormData({ ...formData, authorName: e.target.value })}
                   className="w-full bg-[#FAF8F5] border border-[#DFC27A]/40 rounded-xl px-4 py-2.5 text-xs text-black font-bold placeholder-[#777777] focus:outline-none focus:border-[#C49A45] focus:bg-white"
                 />
+                <p className="text-[10px] text-neutral-500 font-semibold flex items-center gap-1">
+                  <Sparkles className="w-3 h-3 text-[#98702B]" />
+                  <span>يتم ترجمة الاسم إلى الإنجليزية تلقائياً عند الحفظ ✨</span>
+                </p>
               </div>
 
-              <div className="space-y-1.5">
-                <label className="text-black font-black text-xs block">الاسم بالإنجليزية (English Name)</label>
-                <input
-                  type="text"
-                  placeholder="e.g. Menna Ehab"
-                  value={formData.authorNameEn}
-                  onChange={(e) => setFormData({ ...formData, authorNameEn: e.target.value })}
-                  className="w-full bg-[#FAF8F5] border border-[#DFC27A]/40 rounded-xl px-4 py-2.5 text-xs text-black font-bold placeholder-[#777777] focus:outline-none focus:border-[#C49A45] focus:bg-white"
-                  dir="ltr"
-                />
-              </div>
-
-              <div className="space-y-1.5">
-                <label className="text-black font-black text-xs block">حساب السوشيال ميديا</label>
+              {/* 2. Social Handle */}
+              <div className="space-y-1.5 md:col-span-1">
+                <label className="text-black font-black text-xs block">حساب السوشيال ميديا (اختياري)</label>
                 <input
                   type="text"
                   placeholder="@mennaehab23"
@@ -291,10 +285,13 @@ export default function AdminVideoReviewsPage() {
                   className="w-full bg-[#FAF8F5] border border-[#DFC27A]/40 rounded-xl px-4 py-2.5 text-xs text-black font-bold placeholder-[#777777] focus:outline-none focus:border-[#C49A45] focus:bg-white"
                   dir="ltr"
                 />
+                <p className="text-[10px] text-neutral-500 font-semibold">
+                  اسم المستخدم أو الحساب على إنستغرام أو تيك توك
+                </p>
               </div>
 
-              {/* Video URL / Upload Dual Selector */}
-              <div className="space-y-3 sm:col-span-2 p-5 rounded-2xl bg-[#FAF8F5] border border-[#DFC27A]/50">
+              {/* 3. Video URL / Upload Dual Selector (Full Width) */}
+              <div className="space-y-3 md:col-span-2 p-5 rounded-2xl bg-[#FAF8F5] border border-[#DFC27A]/50">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                   <label className="text-black font-black text-xs flex items-center gap-2">
                     <Video className="w-4 h-4 text-[#98702B]" />
@@ -428,10 +425,10 @@ export default function AdminVideoReviewsPage() {
                 )}
               </div>
 
-              {/* Poster Image */}
-              <div className="space-y-1.5 sm:col-span-2">
+              {/* 4. Poster Image (Full Width) */}
+              <div className="space-y-1.5 md:col-span-2">
                 <MediaUploader
-                  label="صورة غلاف الفيديو (Poster Image - تظهر كصورة المعاينة قبل تشغيل الفيديو)"
+                  label="صورة غلاف الفيديو (Poster Image - تظهر كصورة المعاينة قبل تشغيل الفيديو) *"
                   value={formData.posterImage}
                   onChange={(url) => setFormData({ ...formData, posterImage: url })}
                   acceptType="image"
@@ -440,7 +437,8 @@ export default function AdminVideoReviewsPage() {
                 />
               </div>
 
-              <div className="space-y-1.5 sm:col-span-2">
+              {/* 5. Customer Quote (Full Width) */}
+              <div className="space-y-1.5 md:col-span-2">
                 <label className="text-black font-black text-xs block">اقتباس العميل / رأيه في العطر (بالعربية) *</label>
                 <textarea
                   required
@@ -448,52 +446,63 @@ export default function AdminVideoReviewsPage() {
                   placeholder="رأيه في ثبات العطر، التغليف، والفوحان المميز..."
                   value={formData.quoteAr}
                   onChange={(e) => setFormData({ ...formData, quoteAr: e.target.value })}
-                  className="w-full bg-[#FAF8F5] border border-[#DFC27A]/40 rounded-xl p-3 text-xs text-black font-bold placeholder-[#777777] focus:outline-none focus:border-[#C49A45] focus:bg-white"
+                  className="w-full bg-[#FAF8F5] border border-[#DFC27A]/40 rounded-xl p-3 text-xs text-black font-bold placeholder-[#777777] focus:outline-none focus:border-[#C49A45] focus:bg-white leading-relaxed"
                 />
+                <p className="text-[10px] text-neutral-500 font-semibold flex items-center gap-1">
+                  <Sparkles className="w-3 h-3 text-[#98702B]" />
+                  <span>يتم ترجمة الاقتباس إلى الإنجليزية تلقائياً للمتجر الإنجليزي ✨</span>
+                </p>
               </div>
 
-              <div className="space-y-1.5">
-                <label className="text-black font-black text-xs block">وسم المنتج / البوكس</label>
-                <input
-                  type="text"
-                  placeholder="مثال: بوكس عطور روائع جولد"
-                  value={formData.productTag}
-                  onChange={(e) => setFormData({ ...formData, productTag: e.target.value })}
-                  className="w-full bg-[#FAF8F5] border border-[#DFC27A]/40 rounded-xl px-4 py-2.5 text-xs text-black font-bold placeholder-[#777777] focus:outline-none focus:border-[#C49A45] focus:bg-white"
-                />
+              {/* 6. Product Tag, Badge & Sort Order (Organized 3-Column Card) */}
+              <div className="md:col-span-2 grid grid-cols-1 sm:grid-cols-3 gap-4 p-4 rounded-2xl bg-[#FAF8F5] border border-[#DFC27A]/40">
+                <div className="space-y-1.5">
+                  <label className="text-black font-black text-xs block">وسم المنتج / البوكس</label>
+                  <input
+                    type="text"
+                    placeholder="مثال: بوكس عطور روائع جولد"
+                    value={formData.productTag}
+                    onChange={(e) => setFormData({ ...formData, productTag: e.target.value })}
+                    className="w-full bg-white border border-[#DFC27A]/40 rounded-xl px-4 py-2.5 text-xs text-black font-bold placeholder-[#777777] focus:outline-none focus:border-[#C49A45]"
+                  />
+                </div>
+
+                <div className="space-y-1.5">
+                  <label className="text-black font-black text-xs block">شارة الفيديو (Badge)</label>
+                  <input
+                    type="text"
+                    placeholder="REAL REVIEW"
+                    value={formData.badgeText}
+                    onChange={(e) => setFormData({ ...formData, badgeText: e.target.value })}
+                    className="w-full bg-white border border-[#DFC27A]/40 rounded-xl px-4 py-2.5 text-xs text-black font-bold placeholder-[#777777] focus:outline-none focus:border-[#C49A45]"
+                  />
+                </div>
+
+                <div className="space-y-1.5">
+                  <label className="text-black font-black text-xs block">ترتيب الظهور</label>
+                  <input
+                    type="number"
+                    value={formData.sortOrder}
+                    onChange={(e) => setFormData({ ...formData, sortOrder: parseInt(e.target.value) || 0 })}
+                    className="w-full bg-white border border-[#DFC27A]/40 rounded-xl px-4 py-2.5 text-xs text-black font-bold focus:outline-none focus:border-[#C49A45]"
+                  />
+                </div>
               </div>
 
-              <div className="space-y-1.5">
-                <label className="text-black font-black text-xs block">شارة الفيديو (Badge)</label>
-                <input
-                  type="text"
-                  placeholder="REAL REVIEW"
-                  value={formData.badgeText}
-                  onChange={(e) => setFormData({ ...formData, badgeText: e.target.value })}
-                  className="w-full bg-[#FAF8F5] border border-[#DFC27A]/40 rounded-xl px-4 py-2.5 text-xs text-black font-bold placeholder-[#777777] focus:outline-none focus:border-[#C49A45] focus:bg-white"
-                />
-              </div>
-
-              <div className="space-y-1.5">
-                <label className="text-black font-black text-xs block">ترتيب الظهور</label>
-                <input
-                  type="number"
-                  value={formData.sortOrder}
-                  onChange={(e) => setFormData({ ...formData, sortOrder: parseInt(e.target.value) || 0 })}
-                  className="w-full bg-[#FAF8F5] border border-[#DFC27A]/40 rounded-xl px-4 py-2.5 text-xs text-black font-bold focus:outline-none focus:border-[#C49A45] focus:bg-white"
-                />
-              </div>
-
-              <div className="flex items-center gap-2 pt-2 sm:col-span-2">
-                <label className="flex items-center gap-2 cursor-pointer text-black font-bold">
+              {/* 7. Active Status Toggle Card */}
+              <div className="md:col-span-2 flex items-center justify-between p-4 rounded-2xl bg-amber-50/60 border border-[#DFC27A]/40">
+                <label className="flex items-center gap-3 cursor-pointer text-black font-bold text-xs select-none">
                   <input
                     type="checkbox"
                     checked={formData.isActive}
                     onChange={(e) => setFormData({ ...formData, isActive: e.target.checked })}
-                    className="w-4 h-4 accent-[#C49A45]"
+                    className="w-4 h-4 accent-[#C49A45] rounded cursor-pointer"
                   />
-                  <span>تفعيل ظهور الفيديو في الصفحة الرئيسية للمتجر</span>
+                  <span>تفعيل ظهور هذا الفيديو في الصفحة الرئيسية للمتجر</span>
                 </label>
+                <span className="text-[11px] font-black text-[#98702B]">
+                  {formData.isActive ? '● مفعّل ونشط' : '○ معطّل ومخفي'}
+                </span>
               </div>
             </div>
 
