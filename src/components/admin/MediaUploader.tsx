@@ -46,17 +46,27 @@ export default function MediaUploader({
     try {
       let fileToUpload = file;
 
+      const isVideoFile =
+        acceptType === 'video' ||
+        file.type.startsWith('video/') ||
+        /\.(mp4|mov|webm|avi|mkv|m4v|3gp|flv|quicktime)$/i.test(file.name);
+
+      const isImageFile =
+        acceptType === 'image' ||
+        file.type.startsWith('image/') ||
+        /\.(jpg|jpeg|png|webp|avif|gif|svg)$/i.test(file.name);
+
       // 1. If it's a video, automatically compress and resize in the browser before upload!
-      if (file.type.startsWith('video/')) {
+      if (isVideoFile) {
         setCompressingVideo(true);
         setVideoProgress(0);
 
         try {
           const compressed = await compressVideo(file, {
-            maxWidth: 720,
-            maxHeight: 1280,
-            targetMaxMB: 2.8,
-            fps: 25,
+            maxWidth: 540,
+            maxHeight: 960,
+            targetMaxMB: 2.0,
+            fps: 24,
             onProgress: (percent) => setVideoProgress(percent),
           });
 
@@ -71,19 +81,16 @@ export default function MediaUploader({
           }
         } catch (compErr: any) {
           console.warn('Video compression fallback notice:', compErr);
-          // If compression failed but original file is already <= 4.2MB, proceed with original
-          if (file.size > 4.5 * 1024 * 1024) {
+          if (file.size > 4.2 * 1024 * 1024) {
             throw new Error(
-              `حجم الفيديو (${formatBytes(file.size)}) كبير جداً وتجاوز حد الرفع (4.5MB). تعذر ضغط الفيديو في المتصفح. يُرجى اختيار فيديو أقصر أو لصق رابط الفيديو المباشر من يوتيوب شورتس أو كلاوديناري.`
+              `حجم الفيديو (${formatBytes(file.size)}) كبير جداً ويتجاوز حد الرفع (4.2 ميجابايت). تعذر ضغط هذه الصيغة بالمتصفح. يُرجى استخدام خيار "رابط فيديو" بالأعلى لوضع رابط يوتيوب شورتس أو ريلز وبدون أي قيود حجم.`
             );
           }
         } finally {
           setCompressingVideo(false);
         }
-      }
-
-      // 2. If it's an image, compress it in the browser first!
-      if (file.type.startsWith('image/')) {
+      } else if (isImageFile) {
+        // 2. If it's an image, compress it in the browser first!
         const compressed = await compressImage(file, 1600, 1600, 0.82);
         fileToUpload = compressed.file;
 
@@ -94,6 +101,13 @@ export default function MediaUploader({
             saved: compressed.savedPercent,
           });
         }
+      }
+
+      // Pre-check size before sending to Vercel
+      if (fileToUpload.size > 4.2 * 1024 * 1024) {
+        throw new Error(
+          `حجم الملف بعد الضغط (${formatBytes(fileToUpload.size)}) ما زال أكبر من حد السيرفر (4.2 ميجابايت). يُرجى تقصير مدة الفيديو أو لصق رابطه من يوتيوب شورتس عبر خيار "رابط فيديو" بالأعلى.`
+        );
       }
 
       // 3. Upload to backend route
@@ -113,7 +127,7 @@ export default function MediaUploader({
       } catch {
         if (res.status === 413) {
           throw new Error(
-            `حجم الملف كبير جداً (${formatBytes(file.size)}) وتجاوز الحد الأقصى للسيرفر (4.5 ميجابايت). يُرجى كتابة رابط الفيديو يدوياً.`
+            `حجم الملف (${formatBytes(fileToUpload.size)}) تجاوز الحد الأقصى المسموح به للسيرفر (4.5 ميجابايت). يُرجى استخدام خيار "رابط فيديو" بالأعلى.`
           );
         }
         throw new Error(`خطأ في استجابة السيرفر (${res.status}): ${responseText.substring(0, 100)}`);

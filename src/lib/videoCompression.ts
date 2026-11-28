@@ -72,10 +72,10 @@ export async function compressVideo(
   }
 
   const {
-    maxWidth = 720,
-    maxHeight = 1280,
-    targetMaxMB = 2.8,
-    fps = 25,
+    maxWidth = 540,
+    maxHeight = 960,
+    targetMaxMB = 2.0,
+    fps = 24,
     onProgress,
   } = options;
 
@@ -97,22 +97,36 @@ export async function compressVideo(
       const video = document.createElement('video');
       videoElement = video;
       video.src = videoUrl;
-      video.preload = 'metadata';
+      video.preload = 'auto';
       video.muted = false;
       video.playsInline = true;
-      video.crossOrigin = 'anonymous';
-      video.style.cssText = 'position:fixed;top:-9999px;left:-9999px;opacity:0;pointer-events:none;';
+      video.style.cssText = 'position:fixed;top:-9999px;left:-9999px;opacity:0;pointer-events:none;width:1px;height:1px;';
       document.body.appendChild(video);
+      video.load();
 
-      // 1. Wait for video metadata to load
+      // 1. Wait for video metadata to load (with 12s safety timeout)
       await new Promise<void>((res, rej) => {
-        video.onloadedmetadata = () => res();
-        video.onerror = () => rej(new Error('فشل قراءة بيانات ملف الفيديو'));
+        const timer = setTimeout(() => {
+          rej(new Error('استغرق تحميل بيانات الفيديو وقتاً طويلاً'));
+        }, 12000);
+
+        video.onloadedmetadata = () => {
+          clearTimeout(timer);
+          res();
+        };
+        video.onerror = () => {
+          clearTimeout(timer);
+          rej(new Error('فشل قراءة بيانات ملف الفيديو في المتصفح'));
+        };
       });
 
-      const duration = video.duration || 10;
-      let width = video.videoWidth || 720;
-      let height = video.videoHeight || 1280;
+      let duration = video.duration;
+      if (!duration || !isFinite(duration) || isNaN(duration) || duration <= 0) {
+        duration = 15;
+      }
+
+      let width = video.videoWidth || 540;
+      let height = video.videoHeight || 960;
 
       // 2. Scale dimensions proportionally while keeping them even numbers
       if (width > maxWidth || height > maxHeight) {
@@ -128,8 +142,8 @@ export async function compressVideo(
       const safeDuration = Math.max(duration, 3);
       const targetMaxBytes = targetMaxMB * 1024 * 1024;
       const targetBitrate = Math.max(
-        500_000,
-        Math.min(2_000_000, Math.floor((targetMaxBytes * 8) / safeDuration))
+        400_000,
+        Math.min(1_200_000, Math.floor((targetMaxBytes * 8) / safeDuration))
       );
 
       // 4. Setup Canvas
@@ -146,32 +160,39 @@ export async function compressVideo(
       const canvasStream = (canvas as any).captureStream ? (canvas as any).captureStream(fps) : null;
       if (!canvasStream) throw new Error('المتصفح لا يدعم captureStream');
 
-      // 6. Capture Audio Stream
+      // 6. Capture Audio Stream (via Web Audio API for pristine sound without speaker playback)
       try {
-        if ((video as any).captureStream) {
+        const AudioContextClass = window.AudioContext || (window as any).webkitAudioContext;
+        if (AudioContextClass) {
+          audioCtx = new AudioContextClass();
+          if (audioCtx.state === 'suspended') {
+            await audioCtx.resume();
+          }
+          const source = audioCtx.createMediaElementSource(video);
+          const destination = audioCtx.createMediaStreamDestination();
+          source.connect(destination);
+          const audioTracks = destination.stream.getAudioTracks();
+          if (audioTracks[0]) {
+            canvasStream.addTrack(audioTracks[0]);
+          }
+        } else if ((video as any).captureStream) {
           const nativeStream = (video as any).captureStream();
           const audioTracks = nativeStream.getAudioTracks();
           if (audioTracks && audioTracks.length > 0) {
             canvasStream.addTrack(audioTracks[0]);
           }
-        } else {
-          const AudioContextClass = window.AudioContext || (window as any).webkitAudioContext;
-          if (AudioContextClass) {
-            audioCtx = new AudioContextClass();
-            if (audioCtx.state === 'suspended') {
-              await audioCtx.resume();
-            }
-            const source = audioCtx.createMediaElementSource(video);
-            const destination = audioCtx.createMediaStreamDestination();
-            source.connect(destination);
-            const audioTracks = destination.stream.getAudioTracks();
-            if (audioTracks[0]) {
-              canvasStream.addTrack(audioTracks[0]);
-            }
-          }
         }
       } catch (audioErr) {
         console.warn('Audio capture note (video may be silent):', audioErr);
+        try {
+          if ((video as any).captureStream) {
+            const nativeStream = (video as any).captureStream();
+            const audioTracks = nativeStream.getAudioTracks();
+            if (audioTracks && audioTracks.length > 0 && canvasStream.getAudioTracks().length === 0) {
+              canvasStream.addTrack(audioTracks[0]);
+            }
+          }
+        } catch {}
       }
 
       // 7. Find Best Supported MIME Type

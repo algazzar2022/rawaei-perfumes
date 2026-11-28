@@ -27,8 +27,8 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'لم يتم تحديد أي ملف للرفع' }, { status: 400 });
     }
 
-    const isVideo = file.type.startsWith('video/');
-    const isImage = file.type.startsWith('image/');
+    const isVideo = file.type.startsWith('video/') || /\.(mp4|mov|webm|avi|mkv|m4v|3gp|flv|quicktime)$/i.test(file.name);
+    const isImage = file.type.startsWith('image/') || /\.(jpg|jpeg|png|webp|avif|gif|svg)$/i.test(file.name);
 
     if (!isVideo && !isImage) {
       return NextResponse.json({ error: 'الملف المختار يجب أن يكون صورة أو فيديو' }, { status: 400 });
