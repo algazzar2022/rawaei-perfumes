@@ -4,6 +4,7 @@ import React, { useState, useRef } from 'react';
 import Image from 'next/image';
 import { UploadCloud, CheckCircle, AlertCircle, X, Sparkles, Film, Image as ImageIcon, Loader2, Link2 } from 'lucide-react';
 import { compressImage, formatBytes } from '@/lib/imageCompression';
+import { compressVideo } from '@/lib/videoCompression';
 
 interface MediaUploaderProps {
   label: string;
@@ -23,6 +24,8 @@ export default function MediaUploader({
   placeholder = 'https://...',
 }: MediaUploaderProps) {
   const [uploading, setUploading] = useState(false);
+  const [compressingVideo, setCompressingVideo] = useState(false);
+  const [videoProgress, setVideoProgress] = useState(0);
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [compressionInfo, setCompressionInfo] = useState<{
     original: string;
@@ -43,12 +46,39 @@ export default function MediaUploader({
     try {
       let fileToUpload = file;
 
-      // 1. If it's a video, check size limit before uploading to avoid Vercel 413
+      // 1. If it's a video, automatically compress and resize in the browser before upload!
       if (file.type.startsWith('video/')) {
-        if (file.size > 4.5 * 1024 * 1024) {
-          throw new Error(
-            `حجم الفيديو المختار (${formatBytes(file.size)}) يتجاوز الحد المسموح به للرفع عبر السيرفر (4.5 ميجابايت). يُرجى إما ضغط الفيديو أو اختيار 'كتابة رابط يدوي' لوضع رابط الفيديو المباشر من YouTube Shorts أو Instagram أو Cloudinary.`
-          );
+        setCompressingVideo(true);
+        setVideoProgress(0);
+
+        try {
+          const compressed = await compressVideo(file, {
+            maxWidth: 720,
+            maxHeight: 1280,
+            targetMaxMB: 3.2,
+            fps: 24,
+            onProgress: (percent) => setVideoProgress(percent),
+          });
+
+          fileToUpload = compressed.file;
+
+          if (compressed.savedPercent > 0) {
+            setCompressionInfo({
+              original: formatBytes(compressed.originalSize),
+              compressed: formatBytes(compressed.compressedSize),
+              saved: compressed.savedPercent,
+            });
+          }
+        } catch (compErr: any) {
+          console.warn('Video compression fallback notice:', compErr);
+          // If compression failed but original file is already <= 4.2MB, proceed with original
+          if (file.size > 4.5 * 1024 * 1024) {
+            throw new Error(
+              `حجم الفيديو (${formatBytes(file.size)}) كبير جداً وتجاوز حد الرفع (4.5MB). تعذر ضغط الفيديو في المتصفح. يُرجى اختيار فيديو أقصر أو لصق رابط الفيديو المباشر من يوتيوب شورتس أو كلاوديناري.`
+            );
+          }
+        } finally {
+          setCompressingVideo(false);
         }
       }
 
@@ -160,8 +190,8 @@ export default function MediaUploader({
                     {value}
                   </p>
                   {compressionInfo && (
-                    <span className="text-[10px] text-amber-800 font-bold block mt-0.5">
-                      ⚡ تم ضغط الصورة من {compressionInfo.original} إلى {compressionInfo.compressed} (وفر {compressionInfo.saved}%)
+                    <span className="text-[10px] text-emerald-800 font-bold block mt-0.5">
+                      ⚡ تم تقليل الحجم من {compressionInfo.original} إلى {compressionInfo.compressed} (وفر {compressionInfo.saved}%)
                     </span>
                   )}
                 </div>
@@ -197,11 +227,39 @@ export default function MediaUploader({
               }`}
             >
               {uploading ? (
-                <div className="space-y-1.5">
-                  <Loader2 className="w-8 h-8 text-[#98702B] animate-spin mx-auto" />
-                  <p className="text-xs font-bold text-black">جاري ضغط الملف ورفعه إلى Cloudinary...</p>
-                  <span className="text-[10px] text-neutral-600">يتم ضغط الحجم لضمان السرعة الفائقة</span>
-                </div>
+                compressingVideo ? (
+                  <div className="space-y-2.5 w-full max-w-xs mx-auto py-2">
+                    <div className="relative w-12 h-12 mx-auto flex items-center justify-center">
+                      <Loader2 className="w-12 h-12 text-[#98702B] animate-spin" />
+                      <span className="absolute inset-0 flex items-center justify-center text-[10px] font-black text-black">
+                        {videoProgress}%
+                      </span>
+                    </div>
+                    <div>
+                      <p className="text-xs font-black text-black">جاري ضغط الفيديو وتقليل الحجم في المتصفح...</p>
+                      <p className="text-[10px] text-neutral-600 mt-0.5">
+                        يتم تقليل الدقة والحجم تلقائياً لضمان رفعه بنجاح وبأعلى سرعة
+                      </p>
+                    </div>
+                    {/* Progress Bar */}
+                    <div className="w-full bg-neutral-200 rounded-full h-2 overflow-hidden border border-[#DFC27A]/30">
+                      <div
+                        className="bg-gradient-to-r from-[#DFC27A] to-[#C49A45] h-full transition-all duration-300"
+                        style={{ width: `${videoProgress}%` }}
+                      />
+                    </div>
+                  </div>
+                ) : (
+                  <div className="space-y-1.5 py-2">
+                    <Loader2 className="w-8 h-8 text-[#98702B] animate-spin mx-auto" />
+                    <p className="text-xs font-bold text-black">
+                      {compressionInfo
+                        ? `تم ضغط الفيديو بنجاح (وفر ${compressionInfo.saved}%) – جاري الرفع...`
+                        : 'جاري معالجة ورفع الملف...'}
+                    </p>
+                    <span className="text-[10px] text-neutral-600">يتم إرسال الملف وحفظه</span>
+                  </div>
+                )
               ) : (
                 <>
                   <div className="w-10 h-10 rounded-full bg-[#C49A45]/20 text-[#98702B] flex items-center justify-center">
