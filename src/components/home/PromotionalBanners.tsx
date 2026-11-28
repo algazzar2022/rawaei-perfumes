@@ -92,13 +92,13 @@ export default function PromotionalBanners({ initialBanners }: PromoBannersProps
           <div className="flex flex-col sm:grid sm:grid-cols-2 lg:flex lg:flex-col gap-4 sm:gap-6">
             {smallBanner1 && (
               <Link
-                href={smallBanner1.link || '/category/makhmariyat'}
+                href={smallBanner1.link || '/category/personal-care'}
                 className="group relative rounded-2xl sm:rounded-3xl overflow-hidden border border-[#C49A45]/25 hover:border-[#C49A45] transition-all duration-500 shadow-md hover:shadow-xl h-[190px] sm:h-[240px] lg:h-[260px] flex flex-col justify-end p-4 sm:p-6 lg:p-7"
               >
                 <div className="absolute inset-0">
                   <Image
                     src={smallBanner1.desktopImage || '/logo.png'}
-                    alt={smallBanner1.titleAr || 'مخمريات روائع'}
+                    alt={smallBanner1.titleAr || 'العناية الشخصية'}
                     fill
                     className="object-cover object-center group-hover:scale-105 transition-transform duration-700"
                     sizes="(max-width: 1024px) 100vw, 50vw"
@@ -128,7 +128,7 @@ export default function PromotionalBanners({ initialBanners }: PromoBannersProps
 
             {smallBanner2 && (
               <Link
-                href={smallBanner2.link || '/category/home-fragrances'}
+                href={smallBanner2.link || '/category/home-care'}
                 className="group relative rounded-2xl sm:rounded-3xl overflow-hidden border border-[#C49A45]/25 hover:border-[#C49A45] transition-all duration-500 shadow-md hover:shadow-xl h-[190px] sm:h-[240px] lg:h-[260px] flex flex-col justify-end p-4 sm:p-6 lg:p-7"
               >
                 <div className="absolute inset-0">

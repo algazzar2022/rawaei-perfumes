@@ -550,14 +550,6 @@ export default function Header() {
 
             {/* Core Categories Links */}
             <Link
-              href="/category/oud-incense"
-              className="hover:text-[#98702B] transition-colors py-1 flex items-center gap-1.5"
-            >
-              <Flame className="w-3.5 h-3.5 text-[#98702B]" />
-              <span>{t('البخور والعود', 'Incense & Oud')}</span>
-            </Link>
-
-            <Link
               href="/category/sets-gifts"
               className="hover:text-[#98702B] transition-colors py-1 flex items-center gap-1.5"
             >
@@ -566,27 +558,19 @@ export default function Header() {
             </Link>
 
             <Link
-              href="/category/home-fragrances"
-              className="hover:text-[#98702B] transition-colors py-1 flex items-center gap-1.5"
-            >
-              <Home className="w-3.5 h-3.5 text-[#98702B]" />
-              <span>{t('معطرات المنزل', 'Home Fragrances')}</span>
-            </Link>
-
-            <Link
-              href="/category/body-splash"
-              className="hover:text-[#98702B] transition-colors py-1 flex items-center gap-1.5"
-            >
-              <Droplets className="w-3.5 h-3.5 text-[#98702B]" />
-              <span>{t('البادي سبلاش', 'Body Splash')}</span>
-            </Link>
-
-            <Link
-              href="/category/makhmariyat"
+              href="/category/personal-care"
               className="hover:text-[#98702B] transition-colors py-1 flex items-center gap-1.5"
             >
               <HeartHandshake className="w-3.5 h-3.5 text-[#98702B]" />
-              <span>{t('المخمريات', 'Makhmariyat')}</span>
+              <span>{t('العناية الشخصية', 'Personal Care')}</span>
+            </Link>
+
+            <Link
+              href="/category/home-care"
+              className="hover:text-[#98702B] transition-colors py-1 flex items-center gap-1.5"
+            >
+              <Home className="w-3.5 h-3.5 text-[#98702B]" />
+              <span>{t('العناية المنزلية', 'Home Care')}</span>
             </Link>
 
             <Link
@@ -793,15 +777,6 @@ export default function Header() {
                 </div>
 
                 <Link
-                  href="/category/oud-incense"
-                  onClick={() => setIsMobileMenuOpen(false)}
-                  className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl hover:bg-[#FAF7F2] text-gray-700 hover:text-[#98702B] transition-colors"
-                >
-                  <Flame className="w-4 h-4 text-[#98702B]" />
-                  <span>{t('البخور والعود الملكي', 'Incense & Oud')}</span>
-                </Link>
-
-                <Link
                   href="/category/sets-gifts"
                   onClick={() => setIsMobileMenuOpen(false)}
                   className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl hover:bg-[#FAF7F2] text-gray-700 hover:text-[#98702B] transition-colors"
@@ -811,30 +786,21 @@ export default function Header() {
                 </Link>
 
                 <Link
-                  href="/category/home-fragrances"
-                  onClick={() => setIsMobileMenuOpen(false)}
-                  className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl hover:bg-[#FAF7F2] text-gray-700 hover:text-[#98702B] transition-colors"
-                >
-                  <Home className="w-4 h-4 text-[#98702B]" />
-                  <span>{t('معطرات المنزل والمفارش', 'Home Fragrances')}</span>
-                </Link>
-
-                <Link
-                  href="/category/body-splash"
-                  onClick={() => setIsMobileMenuOpen(false)}
-                  className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl hover:bg-[#FAF7F2] text-gray-700 hover:text-[#98702B] transition-colors"
-                >
-                  <Droplets className="w-4 h-4 text-[#98702B]" />
-                  <span>{t('البادي سبلاش المنعش', 'Body Splash')}</span>
-                </Link>
-
-                <Link
-                  href="/category/makhmariyat"
+                  href="/category/personal-care"
                   onClick={() => setIsMobileMenuOpen(false)}
                   className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl hover:bg-[#FAF7F2] text-gray-700 hover:text-[#98702B] transition-colors"
                 >
                   <HeartHandshake className="w-4 h-4 text-[#98702B]" />
-                  <span>{t('المخمريات الحريرية', 'Makhmariyat')}</span>
+                  <span>{t('العناية الشخصية', 'Personal Care')}</span>
+                </Link>
+
+                <Link
+                  href="/category/home-care"
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl hover:bg-[#FAF7F2] text-gray-700 hover:text-[#98702B] transition-colors"
+                >
+                  <Home className="w-4 h-4 text-[#98702B]" />
+                  <span>{t('العناية المنزلية', 'Home Care')}</span>
                 </Link>
 
                 <Link

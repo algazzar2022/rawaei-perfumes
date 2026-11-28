@@ -156,32 +156,22 @@ export default function Footer() {
             <ul className="space-y-2.5 text-xs text-neutral-600">
               <li>
                 <Link href="/perfumes" className="hover:text-[#98702B] transition-colors py-0.5 inline-block">
-                  {t('جميع العطور الفاخرة', 'All Perfumes')}
-                </Link>
-              </li>
-              <li>
-                <Link href="/category/oud-incense" className="hover:text-[#98702B] transition-colors py-0.5 inline-block">
-                  {t('البخور والعود الملكي', 'Incense & Oud')}
+                  {t('العطور الفاخرة', 'Luxury Perfumes')}
                 </Link>
               </li>
               <li>
                 <Link href="/category/sets-gifts" className="hover:text-[#98702B] transition-colors py-0.5 inline-block">
-                  {t('المجموعات وبوكسات الهدايا', 'Gift Sets')}
+                  {t('المجموعات والهدايا', 'Sets & Gifts')}
                 </Link>
               </li>
               <li>
-                <Link href="/category/home-fragrances" className="hover:text-[#98702B] transition-colors py-0.5 inline-block">
-                  {t('معطرات المنزل والمفارش', 'Home Fragrances')}
+                <Link href="/category/personal-care" className="hover:text-[#98702B] transition-colors py-0.5 inline-block">
+                  {t('العناية الشخصية', 'Personal Care')}
                 </Link>
               </li>
               <li>
-                <Link href="/category/body-splash" className="hover:text-[#98702B] transition-colors py-0.5 inline-block">
-                  {t('البادي سبلاش المنعش', 'Body Splash')}
-                </Link>
-              </li>
-              <li>
-                <Link href="/category/makhmariyat" className="hover:text-[#98702B] transition-colors py-0.5 inline-block">
-                  {t('المخمريات الحريرية', 'Makhmariyat')}
+                <Link href="/category/home-care" className="hover:text-[#98702B] transition-colors py-0.5 inline-block">
+                  {t('العناية المنزلية', 'Home Care')}
                 </Link>
               </li>
             </ul>

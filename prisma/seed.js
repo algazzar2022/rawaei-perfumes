@@ -10,7 +10,7 @@ async function main() {
   const adminCount = await prisma.user.count({ where: { role: 'ADMIN' } });
   console.log(`ℹ️ Current admin users count: ${adminCount}`);
 
-  // 2. Seed the 6 Mandatory Categories
+  // 2. Seed the 4 Core Categories
   const categoriesData = [
     {
       slug: 'perfumes',
@@ -24,17 +24,6 @@ async function main() {
       isActive: true,
     },
     {
-      slug: 'oud-incense',
-      nameAr: 'البخور والعود',
-      nameEn: 'Incense & Oud',
-      descriptionAr: 'أندر أنواع دهن العود المعتّق وخشب العود الملكي المروكي والكمبودي الفاخر.',
-      descriptionEn: 'Rare aged oud oil, royal marooki, and luxurious cambodian agarwood.',
-      image: 'https://images.unsplash.com/photo-1547887537-6158d64c35b3?q=80&w=1000&auto=format&fit=crop',
-      icon: 'Flame',
-      sortOrder: 2,
-      isActive: true,
-    },
-    {
       slug: 'sets-gifts',
       nameAr: 'المجموعات والهدايا',
       nameEn: 'Sets & Gifts',
@@ -42,40 +31,29 @@ async function main() {
       descriptionEn: 'Luxury gift boxes crafted with royal gold accents for your most prestigious moments.',
       image: 'https://images.unsplash.com/photo-1513519245088-0e12902e5a38?q=80&w=1000&auto=format&fit=crop',
       icon: 'Gift',
+      sortOrder: 2,
+      isActive: true,
+    },
+    {
+      slug: 'personal-care',
+      nameAr: 'العناية الشخصية',
+      nameEn: 'Personal Care',
+      descriptionAr: 'رذاذ الجسم المنعش ومخمرية الشعر ومستحضرات العناية الفاخرة المفعمة برائحة النقاء.',
+      descriptionEn: 'Refreshing body mists, hair makhmariyat and luxury personal care essences.',
+      image: 'https://images.unsplash.com/photo-1528740561666-dc2479dc08ab?q=80&w=1000&auto=format&fit=crop',
+      icon: 'HeartHandshake',
       sortOrder: 3,
       isActive: true,
     },
     {
-      slug: 'home-fragrances',
-      nameAr: 'معطرات المنزل',
-      nameEn: 'Home Fragrances',
-      descriptionAr: 'معطرات جو ومفارش فاخرة تعبق بالدفء والأناقة وتملأ أركان منزلك بالسكينة.',
-      descriptionEn: 'Exquisite room sprays and linen mists infusing your living space with royal elegance.',
+      slug: 'home-care',
+      nameAr: 'العناية المنزلية',
+      nameEn: 'Home Care',
+      descriptionAr: 'معطرات المفارش وأجواء المنزل وأعواد البخور لتعطير مساحتك بالسكينة والبهجة.',
+      descriptionEn: 'Linen mists, room diffusers and home incense to infuse your living spaces with tranquility.',
       image: 'https://images.unsplash.com/photo-1608571423902-eed4a5ad8108?q=80&w=1000&auto=format&fit=crop',
       icon: 'Home',
       sortOrder: 4,
-      isActive: true,
-    },
-    {
-      slug: 'body-splash',
-      nameAr: 'البادي سبلاش',
-      nameEn: 'Body Splash',
-      descriptionAr: 'رذاذ للجسم منعش ومثري بخلاصات عطرية لطيفة تمنحك إشراقة وانتعاشاً مستمراً.',
-      descriptionEn: 'Refreshing body mists formulated with skin-nourishing botanical extracts.',
-      image: 'https://images.unsplash.com/photo-1528740561666-dc2479dc08ab?q=80&w=1000&auto=format&fit=crop',
-      icon: 'Droplets',
-      sortOrder: 5,
-      isActive: true,
-    },
-    {
-      slug: 'makhmariyat',
-      nameAr: 'المخمريات',
-      nameEn: 'Makhmariyat',
-      descriptionAr: 'مخمريات شعر وجسم تقليدية غنية بالمسك والزعفران والعنبر لترطيب ونعومة فائقة.',
-      descriptionEn: 'Traditional velvet makhmariyat for hair and body infused with musk and amber.',
-      image: 'https://images.unsplash.com/photo-1616949755610-8c9bbc08f138?q=80&w=1000&auto=format&fit=crop',
-      icon: 'HeartHandshake',
-      sortOrder: 6,
       isActive: true,
     },
   ];
@@ -89,7 +67,7 @@ async function main() {
     });
     categoryMap[cat.slug] = upserted.id;
   }
-  console.log('✅ Seeded 6 core categories');
+  console.log('✅ Seeded 4 core categories');
 
   // 3. Seed Products with Variants & Sizes
   const productsData = [
@@ -302,7 +280,7 @@ async function main() {
       longevity: 'ثبات يدوم لأيام في المكان والملابس',
       sillage: 'واسع الانتشار',
       isFeatured: true,
-      categoryId: categoryMap['oud-incense'],
+      categoryId: categoryMap['home-care'],
       images: [
         'https://images.unsplash.com/photo-1547887537-6158d64c35b3?q=80&w=1000&auto=format&fit=crop',
       ],
@@ -331,7 +309,7 @@ async function main() {
       longevity: 'ثبات على الجلد يتجاوز 48 ساعة',
       sillage: 'فواح وأصيل',
       isFeatured: true,
-      categoryId: categoryMap['oud-incense'],
+      categoryId: categoryMap['perfumes'],
       images: [
         'https://images.unsplash.com/photo-1616949755610-8c9bbc08f138?q=80&w=1000&auto=format&fit=crop',
       ],
@@ -370,7 +348,7 @@ async function main() {
       ],
     },
 
-    // --- Category: Home Fragrances ---
+    // --- Category: Home Care ---
     {
       slug: 'rawaei-atmosphere-diffuser',
       nameAr: 'معطر القصور الملكي للمنزل والمفارش',
@@ -391,7 +369,7 @@ async function main() {
       longevity: 'يدوم في الأثاث والمفارش 48 ساعة',
       sillage: 'منعش ومريح',
       isFeatured: false,
-      categoryId: categoryMap['home-fragrances'],
+      categoryId: categoryMap['home-care'],
       images: [
         'https://images.unsplash.com/photo-1608571423902-eed4a5ad8108?q=80&w=1000&auto=format&fit=crop',
       ],
@@ -400,7 +378,7 @@ async function main() {
       ],
     },
 
-    // --- Category: Body Splash ---
+    // --- Category: Personal Care ---
     {
       slug: 'amber-blossom-body-splash',
       nameAr: 'بادي سبلاش عنبر بلوسوم المنعش',
@@ -421,7 +399,7 @@ async function main() {
       longevity: '6-8 ساعات',
       sillage: 'ناعم ومنعش',
       isFeatured: false,
-      categoryId: categoryMap['body-splash'],
+      categoryId: categoryMap['personal-care'],
       images: [
         'https://images.unsplash.com/photo-1528740561666-dc2479dc08ab?q=80&w=1000&auto=format&fit=crop',
       ],
@@ -430,7 +408,7 @@ async function main() {
       ],
     },
 
-    // --- Category: Makhmariyat ---
+    // --- Category: Personal Care (Makhmariyat) ---
     {
       slug: 'royal-silk-makhmariya',
       nameAr: 'مخمرية الحرير الملكية للشعر والجسم',
@@ -451,7 +429,7 @@ async function main() {
       longevity: 'يدوم على الشعر والجسم طوال اليوم',
       sillage: 'حميمي وجذاب',
       isFeatured: true,
-      categoryId: categoryMap['makhmariyat'],
+      categoryId: categoryMap['personal-care'],
       images: [
         'https://images.unsplash.com/photo-1616949755610-8c9bbc08f138?q=80&w=1000&auto=format&fit=crop',
       ],
@@ -558,7 +536,7 @@ async function main() {
       subtitleEn: 'Rare aged oud essences and natural agarwood for an unforgettable signature presence',
       desktopImage: 'https://images.unsplash.com/photo-1547887537-6158d64c35b3?q=80&w=1920&auto=format&fit=crop',
       mobileImage: 'https://images.unsplash.com/photo-1547887537-6158d64c35b3?q=80&w=800&auto=format&fit=crop',
-      link: '/category/oud-incense',
+      link: '/perfumes',
       buttonTextAr: 'اكتشف المجموعة',
       buttonTextEn: 'Discover Collection',
       durationSeconds: 5,
@@ -639,13 +617,13 @@ async function main() {
     where: { id: 'promo-small-banner-1' },
     update: {
       type: 'PROMO_SMALL_1',
-      titleAr: 'المخمريات الملكية',
-      titleEn: 'Royal Makhmariyat',
+      titleAr: 'العناية الشخصية الملكية',
+      titleEn: 'Royal Personal Care',
       subtitleAr: 'ترطيب وتعطير حريري مخملي للشعر والجسم',
       subtitleEn: 'Velvet silk hair and body hydration',
       desktopImage: 'https://images.unsplash.com/photo-1616949755610-8c9bbc08f138?q=80&w=600&auto=format&fit=crop',
       mobileImage: 'https://images.unsplash.com/photo-1616949755610-8c9bbc08f138?q=80&w=600&auto=format&fit=crop',
-      link: '/category/makhmariyat',
+      link: '/category/personal-care',
       buttonTextAr: 'تسوق الآن',
       buttonTextEn: 'Shop Now',
       isActive: true,
@@ -654,13 +632,13 @@ async function main() {
     create: {
       id: 'promo-small-banner-1',
       type: 'PROMO_SMALL_1',
-      titleAr: 'المخمريات الملكية',
-      titleEn: 'Royal Makhmariyat',
+      titleAr: 'العناية الشخصية الملكية',
+      titleEn: 'Royal Personal Care',
       subtitleAr: 'ترطيب وتعطير حريري مخملي للشعر والجسم',
       subtitleEn: 'Velvet silk hair and body hydration',
       desktopImage: 'https://images.unsplash.com/photo-1616949755610-8c9bbc08f138?q=80&w=600&auto=format&fit=crop',
       mobileImage: 'https://images.unsplash.com/photo-1616949755610-8c9bbc08f138?q=80&w=600&auto=format&fit=crop',
-      link: '/category/makhmariyat',
+      link: '/category/personal-care',
       buttonTextAr: 'تسوق الآن',
       buttonTextEn: 'Shop Now',
       isActive: true,
@@ -672,13 +650,13 @@ async function main() {
     where: { id: 'promo-small-banner-2' },
     update: {
       type: 'PROMO_SMALL_2',
-      titleAr: 'معطرات المنزل والمفارش',
-      titleEn: 'Home Atmosphere Sprays',
+      titleAr: 'العناية المنزلية والمفارش',
+      titleEn: 'Home Care & Atmosphere',
       subtitleAr: 'أجواء مفعمة بالدفء والنقاء الفندقي الفاخر',
       subtitleEn: 'Hotel-grade aromatic purity for your living spaces',
       desktopImage: 'https://images.unsplash.com/photo-1608571423902-eed4a5ad8108?q=80&w=600&auto=format&fit=crop',
       mobileImage: 'https://images.unsplash.com/photo-1608571423902-eed4a5ad8108?q=80&w=600&auto=format&fit=crop',
-      link: '/category/home-fragrances',
+      link: '/category/home-care',
       buttonTextAr: 'استكشف الروائح',
       buttonTextEn: 'Explore Scents',
       isActive: true,
@@ -687,13 +665,13 @@ async function main() {
     create: {
       id: 'promo-small-banner-2',
       type: 'PROMO_SMALL_2',
-      titleAr: 'معطرات المنزل والمفارش',
-      titleEn: 'Home Atmosphere Sprays',
+      titleAr: 'العناية المنزلية والمفارش',
+      titleEn: 'Home Care & Atmosphere',
       subtitleAr: 'أجواء مفعمة بالدفء والنقاء الفندقي الفاخر',
       subtitleEn: 'Hotel-grade aromatic purity for your living spaces',
       desktopImage: 'https://images.unsplash.com/photo-1608571423902-eed4a5ad8108?q=80&w=600&auto=format&fit=crop',
       mobileImage: 'https://images.unsplash.com/photo-1608571423902-eed4a5ad8108?q=80&w=600&auto=format&fit=crop',
-      link: '/category/home-fragrances',
+      link: '/category/home-care',
       buttonTextAr: 'استكشف الروائح',
       buttonTextEn: 'Explore Scents',
       isActive: true,

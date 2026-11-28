@@ -62,14 +62,14 @@ export default function CategoriesSection({ categories }: CategoriesSectionProps
           </h2>
           <p className="text-xs sm:text-base text-neutral-600 font-normal leading-relaxed">
             {t(
-              'اختر من بين تشكيلاتنا الست المتفردة المصنوعة بعناية لتناسب كل الأذواق والمناسبات',
-              'Explore our six distinguished categories crafted with passion for every moment'
+              'اختر من بين تشكيلاتنا الأربع المتفردة المصنوعة بعناية لتناسب كل الأذواق والمناسبات',
+              'Explore our four distinguished categories crafted with passion for every moment'
             )}
           </p>
         </div>
 
-        {/* 6 Categories Grid: 2-columns on mobile, 2 on tablet, 3 on desktop */}
-        <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6 lg:gap-8">
+        {/* 4 Categories Grid: 2-columns on mobile, 4 on desktop */}
+        <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6 lg:gap-8">
           {activeCategories.map((category) => {
             const name = language === 'ar' ? category.nameAr : category.nameEn;
             const imgUrl =
@@ -89,7 +89,7 @@ export default function CategoriesSection({ categories }: CategoriesSectionProps
                     alt={name}
                     fill
                     className="object-cover object-center group-hover:scale-110 transition-transform duration-700 ease-out"
-                    sizes="(max-width: 640px) 50vw, (max-width: 1024px) 50vw, 33vw"
+                    sizes="(max-width: 640px) 50vw, (max-width: 1024px) 50vw, 25vw"
                   />
                   {/* Subtle Gradient Overlays */}
                   <div className="absolute inset-0 bg-gradient-to-t from-black via-black/60 to-black/15" />
