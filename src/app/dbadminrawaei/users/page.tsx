@@ -216,8 +216,8 @@ export default function AdminUsersPage() {
                   onChange={(e) => setFormData({ ...formData, role: e.target.value })}
                   className="w-full bg-[#FAF8F5] border border-[#DFC27A]/40 rounded-xl px-4 py-2.5 text-xs text-black font-bold focus:outline-none focus:border-[#C49A45] focus:bg-white"
                 >
-                  <option value="ADMIN">مسؤول كامل الصلاحيات (ADMIN) - التحكم الشامل في كافة الإعدادات والمنتجات والطلبات</option>
-                  <option value="STAFF">مشرف متجر (STAFF) - إدارة الطلبات والمخزون والمنتجات فقط</option>
+                  <option value="ADMIN">مسؤول كامل الصلاحيات (Super Admin) - التحكم الشامل في كافة الإعدادات والصفحات والأقسام</option>
+                  <option value="MANAGER">مدير متجر (Store Manager) - إدارة المنتجات، النوتات العطرية، الطلبات، المخزون، البانرات والكوبونات</option>
                 </select>
               </div>
             </div>
@@ -308,7 +308,7 @@ export default function AdminUsersPage() {
                                   : 'bg-[#EFF6FF] text-[#1E40AF] border border-[#BFDBFE]'
                               }`}
                             >
-                              {u.role === 'ADMIN' ? '👑 مسؤول (ADMIN)' : '👔 مشرف متجر (STAFF)'}
+                              {u.role === 'ADMIN' ? '👑 مسؤول عام (ADMIN)' : '👔 مدير متجر (MANAGER)'}
                             </span>
                           )}
                         </td>

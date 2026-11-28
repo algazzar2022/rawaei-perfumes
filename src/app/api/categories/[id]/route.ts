@@ -43,8 +43,8 @@ export async function PUT(
 ) {
   try {
     const user = await getCurrentUser();
-    if (!user || (user.role !== 'ADMIN' && user.role !== 'MANAGER')) {
-      return NextResponse.json({ error: 'غير مصرح لك بتعديل التصنيف' }, { status: 401 });
+    if (!user || user.role !== 'ADMIN') {
+      return NextResponse.json({ error: 'تعديل التصنيفات مخصص للمسؤول العام (Super Admin) فقط' }, { status: 403 });
     }
 
     const { id } = params;

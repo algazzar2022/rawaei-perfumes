@@ -7,8 +7,8 @@ export const dynamic = 'force-dynamic';
 export async function GET(request: Request) {
   try {
     const currentUser = await getCurrentUser(request);
-    if (currentUser && currentUser.role === 'CUSTOMER') {
-      return NextResponse.json({ error: 'غير مصرح للعملاء العاديين بالوصول' }, { status: 403 });
+    if (!currentUser || currentUser.role !== 'ADMIN') {
+      return NextResponse.json({ error: 'هذا القسم مخصص للمسؤول العام (Super Admin) فقط' }, { status: 403 });
     }
 
     const users = await prisma.user.findMany({
@@ -33,8 +33,8 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   try {
     const currentUser = await getCurrentUser(request);
-    if (currentUser && currentUser.role === 'CUSTOMER') {
-      return NextResponse.json({ error: 'غير مصرح للعملاء العاديين بالوصول' }, { status: 403 });
+    if (!currentUser || currentUser.role !== 'ADMIN') {
+      return NextResponse.json({ error: 'هذا الإجراء مخصص للمسؤول العام (Super Admin) فقط' }, { status: 403 });
     }
 
     const body = await request.json();
@@ -53,7 +53,7 @@ export async function POST(request: Request) {
     }
 
     const passwordHash = await hashPassword(password);
-    const userRole = role === 'ADMIN' ? 'ADMIN' : 'STAFF';
+    const userRole = role === 'ADMIN' ? 'ADMIN' : 'MANAGER';
 
     const user = await prisma.user.create({
       data: {

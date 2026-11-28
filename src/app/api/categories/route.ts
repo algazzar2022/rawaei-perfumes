@@ -28,8 +28,8 @@ export async function GET() {
 export async function POST(request: Request) {
   try {
     const user = await getCurrentUser();
-    if (!user || (user.role !== 'ADMIN' && user.role !== 'MANAGER')) {
-      return NextResponse.json({ error: 'غير مصرح لك بإضافة تصنيفات' }, { status: 401 });
+    if (!user || user.role !== 'ADMIN') {
+      return NextResponse.json({ error: 'إدارة التصنيفات مخصصة للمسؤول العام (Super Admin) فقط' }, { status: 403 });
     }
 
     const body = await request.json();

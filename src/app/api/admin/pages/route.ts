@@ -16,8 +16,8 @@ export async function GET() {
 export async function PUT(request: Request) {
   try {
     const user = await getCurrentUser();
-    if (!user || (user.role !== 'ADMIN' && user.role !== 'MANAGER')) {
-      return NextResponse.json({ error: 'غير مصرح' }, { status: 401 });
+    if (!user || user.role !== 'ADMIN') {
+      return NextResponse.json({ error: 'إدارة صفحات الموقع مخصصة للمسؤول العام (Super Admin) فقط' }, { status: 403 });
     }
 
     const body = await request.json();

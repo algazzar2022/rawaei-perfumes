@@ -27,7 +27,50 @@ import {
   Compass,
   Video,
   Droplets,
+  Shield,
 } from 'lucide-react';
+
+const MANAGER_ALLOWED_HREFS = [
+  '/dbadminrawaei',
+  '/dbadminrawaei/products',
+  '/dbadminrawaei/fragrance-notes',
+  '/dbadminrawaei/banners',
+  '/dbadminrawaei/reviews',
+  '/dbadminrawaei/featured',
+  '/dbadminrawaei/orders',
+  '/dbadminrawaei/customers',
+  '/dbadminrawaei/inventory',
+  '/dbadminrawaei/coupons',
+];
+
+const isRouteAllowed = (path: string, role?: string): boolean => {
+  if (role === 'ADMIN') return true;
+  if (path === '/dbadminrawaei') return true;
+  return MANAGER_ALLOWED_HREFS.some(
+    (allowed) => allowed !== '/dbadminrawaei' && (path === allowed || path.startsWith(allowed + '/'))
+  );
+};
+
+const NAV_ITEMS = [
+  { label: 'لوحة الإحصائيات (Dashboard)', href: '/dbadminrawaei', icon: LayoutDashboard },
+  { label: 'إدارة المنتجات (Products)', href: '/dbadminrawaei/products', icon: Package },
+  { label: 'مكتبة النوتات العطرية (Notes)', href: '/dbadminrawaei/fragrance-notes', icon: Droplets },
+  { label: 'إدارة التصنيفات (Categories)', href: '/dbadminrawaei/categories', icon: Layers },
+  { label: 'أقسام العطور (Him/Her/Unisex)', href: '/dbadminrawaei/gender-sections', icon: Compass },
+  { label: 'البانرات والسلايدر والفيديو', href: '/dbadminrawaei/banners', icon: Sliders },
+  { label: 'فيديوهات المؤثرين والعملاء', href: '/dbadminrawaei/reviews', icon: Video },
+  { label: 'المنتجات المميزة (Featured)', href: '/dbadminrawaei/featured', icon: Sparkles },
+  { label: 'إدارة الطلبات (Orders)', href: '/dbadminrawaei/orders', icon: ShoppingBag },
+  { label: 'إدارة العملاء (Customers)', href: '/dbadminrawaei/customers', icon: Users },
+  { label: 'إدارة المخزون (Inventory)', href: '/dbadminrawaei/inventory', icon: Archive },
+  { label: 'الكوبونات والخصومات (Coupons)', href: '/dbadminrawaei/coupons', icon: TicketPercent },
+  { label: 'صفحات الموقع (CMS Pages)', href: '/dbadminrawaei/pages', icon: FileText },
+  { label: 'إعدادات SEO والأرشفة', href: '/dbadminrawaei/seo', icon: Search },
+  { label: 'وسائل الشحن والدفع', href: '/dbadminrawaei/shipping-payment', icon: Truck },
+  { label: 'المستخدمين والصلاحيات', href: '/dbadminrawaei/users', icon: UserCheck },
+  { label: 'الهوية البصرية والألوان', href: '/dbadminrawaei/visual-identity', icon: Palette },
+  { label: 'إعدادات الموقع العامة', href: '/dbadminrawaei/settings', icon: Settings },
+];
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -86,26 +129,30 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     }
   };
 
-  const navItems = [
-    { label: 'لوحة الإحصائيات (Dashboard)', href: '/dbadminrawaei', icon: LayoutDashboard },
-    { label: 'إدارة المنتجات (Products)', href: '/dbadminrawaei/products', icon: Package },
-    { label: 'مكتبة النوتات العطرية (Notes)', href: '/dbadminrawaei/fragrance-notes', icon: Droplets },
-    { label: 'إدارة التصنيفات (Categories)', href: '/dbadminrawaei/categories', icon: Layers },
-    { label: 'أقسام العطور (Him/Her/Unisex)', href: '/dbadminrawaei/gender-sections', icon: Compass },
-    { label: 'البانرات والسلايدر والفيديو', href: '/dbadminrawaei/banners', icon: Sliders },
-    { label: 'فيديوهات المؤثرين والعملاء', href: '/dbadminrawaei/reviews', icon: Video },
-    { label: 'المنتجات المميزة (Featured)', href: '/dbadminrawaei/featured', icon: Sparkles },
-    { label: 'إدارة الطلبات (Orders)', href: '/dbadminrawaei/orders', icon: ShoppingBag },
-    { label: 'إدارة العملاء (Customers)', href: '/dbadminrawaei/customers', icon: Users },
-    { label: 'إدارة المخزون (Inventory)', href: '/dbadminrawaei/inventory', icon: Archive },
-    { label: 'الكوبونات والخصومات (Coupons)', href: '/dbadminrawaei/coupons', icon: TicketPercent },
-    { label: 'صفحات الموقع (CMS Pages)', href: '/dbadminrawaei/pages', icon: FileText },
-    { label: 'إعدادات SEO والأرشفة', href: '/dbadminrawaei/seo', icon: Search },
-    { label: 'وسائل الشحن والدفع', href: '/dbadminrawaei/shipping-payment', icon: Truck },
-    { label: 'المستخدمين والصلاحيات', href: '/dbadminrawaei/users', icon: UserCheck },
-    { label: 'الهوية البصرية والألوان', href: '/dbadminrawaei/visual-identity', icon: Palette },
-    { label: 'إعدادات الموقع العامة', href: '/dbadminrawaei/settings', icon: Settings },
-  ];
+  // Route access protection: redirect unauthorized manager attempts back to dashboard
+  useEffect(() => {
+    if (!authChecking && currentUser) {
+      if (!isRouteAllowed(pathname, currentUser.role)) {
+        router.replace('/dbadminrawaei');
+      }
+    }
+  }, [pathname, currentUser, authChecking, router]);
+
+  // Loading state while checking auth
+  if (authChecking) {
+    return (
+      <div className="min-h-screen bg-[#FAF8F5] flex flex-col items-center justify-center gap-3 text-black" dir="rtl">
+        <div className="w-10 h-10 border-4 border-[#C49A45]/30 border-t-[#C49A45] rounded-full animate-spin" />
+        <span className="text-xs font-black tracking-wide text-black">جاري التحقق من الصلاحيات الإدارية...</span>
+      </div>
+    );
+  }
+
+  const isSuperAdmin = currentUser?.role === 'ADMIN';
+  const displayedNavItems = isSuperAdmin
+    ? NAV_ITEMS
+    : NAV_ITEMS.filter((item) => MANAGER_ALLOWED_HREFS.includes(item.href));
+  const hasAccess = isSuperAdmin || isRouteAllowed(pathname, currentUser?.role);
 
   return (
     <div className="admin-light min-h-screen flex bg-[#FAF8F5] text-black" dir="rtl">
@@ -134,7 +181,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
           {/* Nav Items List (Natural flow without internal scrolling) */}
           <nav className="p-4 space-y-1">
-            {navItems.map((item) => {
+            {displayedNavItems.map((item) => {
               const Icon = item.icon;
               const isActive = pathname === item.href;
               return (
@@ -197,6 +244,15 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
               <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
               <span className="text-black font-semibold">المسؤول:</span>
               <span className="font-bold text-black">{currentUser?.name || currentUser?.email || 'المسؤول الحالي'}</span>
+              <span
+                className={`text-[10px] font-black px-2.5 py-0.5 rounded-full border shadow-xs ${
+                  isSuperAdmin
+                    ? 'bg-amber-100 text-amber-950 border-amber-300'
+                    : 'bg-blue-100 text-blue-950 border-blue-300'
+                }`}
+              >
+                {isSuperAdmin ? '👑 سوبر أدمن' : '👔 مدير متجر'}
+              </span>
             </div>
 
             <Link
@@ -211,7 +267,27 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         </header>
 
         {/* Content Container (Unified full page scrolling) */}
-        <main className="flex-1 p-4 sm:p-8 bg-[#FAF8F5]">{children}</main>
+        <main className="flex-1 p-4 sm:p-8 bg-[#FAF8F5]">
+          {hasAccess ? (
+            children
+          ) : (
+            <div className="max-w-xl mx-auto my-12 bg-white rounded-3xl p-8 border border-red-200 text-center shadow-lg">
+              <div className="w-14 h-14 bg-red-50 text-red-600 rounded-2xl flex items-center justify-center mx-auto mb-4 border border-red-200">
+                <Shield className="w-7 h-7" />
+              </div>
+              <h3 className="text-lg font-black text-black mb-2">صلاحية وصول مقيدة</h3>
+              <p className="text-xs text-neutral-600 font-bold mb-6">
+                هذا القسم مخصص للمسؤول العام (Super Admin) فقط. يتم تحويلك الآن إلى الأقسام المتاحة...
+              </p>
+              <Link
+                href="/dbadminrawaei"
+                className="gold-button inline-flex items-center gap-2 px-6 py-2.5 rounded-xl text-xs font-black text-black shadow-md"
+              >
+                العودة إلى لوحة الإحصائيات
+              </Link>
+            </div>
+          )}
+        </main>
       </div>
 
       {/* 3. Mobile Navigation Drawer */}
@@ -234,7 +310,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
               </div>
 
               <div className="space-y-1">
-                {navItems.map((item) => (
+                {displayedNavItems.map((item) => (
                   <Link
                     key={item.href}
                     href={item.href}

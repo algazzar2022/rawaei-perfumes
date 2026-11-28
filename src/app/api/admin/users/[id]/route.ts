@@ -9,6 +9,11 @@ export async function DELETE(
   { params }: { params: { id: string } }
 ) {
   try {
+    const currentUser = await getCurrentUser(request);
+    if (!currentUser || currentUser.role !== 'ADMIN') {
+      return NextResponse.json({ error: 'هذا الإجراء مخصص للمسؤول العام (Super Admin) فقط' }, { status: 403 });
+    }
+
     const { id } = params;
 
     const user = await prisma.user.findUnique({
@@ -57,6 +62,11 @@ export async function PUT(
   { params }: { params: { id: string } }
 ) {
   try {
+    const currentUser = await getCurrentUser(request);
+    if (!currentUser || currentUser.role !== 'ADMIN') {
+      return NextResponse.json({ error: 'هذا الإجراء مخصص للمسؤول العام (Super Admin) فقط' }, { status: 403 });
+    }
+
     const { id } = params;
     const body = await request.json();
     const { role, isActive, phone } = body;

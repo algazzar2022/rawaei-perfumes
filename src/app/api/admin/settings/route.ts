@@ -29,8 +29,8 @@ export async function GET(request: Request) {
 export async function PUT(request: Request) {
   try {
     const user = await getCurrentUser(request);
-    if (user && user.role === 'CUSTOMER') {
-      return NextResponse.json({ error: 'غير مصرح للعملاء بتعديل الإعدادات' }, { status: 403 });
+    if (!user || user.role !== 'ADMIN') {
+      return NextResponse.json({ error: 'تعديل الإعدادات مخصص للمسؤول العام (Super Admin) فقط' }, { status: 403 });
     }
 
     const body = await request.json(); // key-value pairs or array of { key, value, group }
