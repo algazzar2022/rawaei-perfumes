@@ -37,6 +37,7 @@ export async function POST(request: Request) {
     const body = await request.json();
     const {
       authorName,
+      authorNameEn,
       authorHandle,
       authorAvatar,
       quoteAr,
@@ -61,6 +62,7 @@ export async function POST(request: Request) {
     const review = await prisma.videoReview.create({
       data: {
         authorName,
+        authorNameEn: authorNameEn || null,
         authorHandle: authorHandle || null,
         authorAvatar: authorAvatar || null,
         quoteAr: quoteAr || '',

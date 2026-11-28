@@ -186,6 +186,7 @@ export interface OrderDto {
 export interface VideoReviewDto {
   id: string;
   authorName: string;
+  authorNameEn?: string | null;
   authorHandle?: string | null;
   authorAvatar?: string | null;
   quoteAr: string;

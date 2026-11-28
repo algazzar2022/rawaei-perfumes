@@ -24,9 +24,10 @@ const DEFAULT_VIDEO_REVIEWS: VideoReviewDto[] = [
   {
     id: 'sample-1',
     authorName: 'منة إيهاب',
+    authorNameEn: 'Menna Ehab',
     authorHandle: '@mennaehab',
     quoteAr: 'ريحتك حلوة كل يوم فعلاً.. ثبات فظيع وتغليف ملكي يفوق الوصف!',
-    quoteEn: 'Unbelievable longevity and royal packaging beyond words!',
+    quoteEn: 'Truly smelling amazing every day! Incredible longevity and royal packaging beyond words!',
     badgeText: 'REAL REVIEW',
     videoUrl: 'https://res.cloudinary.com/demo/video/upload/elephants.mp4',
     posterImage: 'https://images.unsplash.com/photo-1547887537-6158d64c35b3?q=80&w=600&auto=format&fit=crop',
@@ -39,10 +40,11 @@ const DEFAULT_VIDEO_REVIEWS: VideoReviewDto[] = [
   {
     id: 'sample-2',
     authorName: 'أحمد الخولي',
+    authorNameEn: 'Ahmed El Kholy',
     authorHandle: '@ahmedelkholy612',
     quoteAr: 'الفوحان في الصيف والمناسبات لا يضاهى، أكثر من 18 ساعة ثبات حقيقي.',
-    quoteEn: 'Incredible projection, more than 18 hours of true performance.',
-    badgeText: 'تجربة موثقة',
+    quoteEn: 'Unrivaled sillage in summer and special events, over 18 hours of true longevity.',
+    badgeText: 'REAL REVIEW',
     videoUrl: 'https://res.cloudinary.com/demo/video/upload/sea_turtle.mp4',
     posterImage: 'https://images.unsplash.com/photo-1523293182086-7651a899d37f?q=80&w=600&auto=format&fit=crop',
     platform: 'SHORTS',
@@ -54,9 +56,10 @@ const DEFAULT_VIDEO_REVIEWS: VideoReviewDto[] = [
   {
     id: 'sample-3',
     authorName: 'سارة عبد الله',
+    authorNameEn: 'Sarah Abdullah',
     authorHandle: '@sarah.fragrance',
     quoteAr: 'أجمل بوكس هدايا استلمته، الفخامة والزيوت العطرية واضحة من أول رشة.',
-    quoteEn: 'Most luxurious gift box I have ever received, pure quality from first spray.',
+    quoteEn: 'The most exquisite gift box I have ever received. Luxury and pure essential oils shine from the first spray.',
     badgeText: 'REAL REVIEW',
     videoUrl: 'https://res.cloudinary.com/demo/video/upload/dog.mp4',
     posterImage: 'https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?q=80&w=600&auto=format&fit=crop',
@@ -69,7 +72,7 @@ const DEFAULT_VIDEO_REVIEWS: VideoReviewDto[] = [
 ];
 
 export default function VideoReviewsSection({ initialReviews = [] }: VideoReviewsSectionProps) {
-  const { t } = useLanguage();
+  const { language, direction, t } = useLanguage();
   const [reviews, setReviews] = useState<VideoReviewDto[]>(
     initialReviews && initialReviews.length > 0 ? initialReviews : DEFAULT_VIDEO_REVIEWS
   );
@@ -245,15 +248,25 @@ export default function VideoReviewsSection({ initialReviews = [] }: VideoReview
     }
   };
 
-  const scrollTowardsLeft = () => {
+  const isRtl = direction === 'rtl';
+
+  // Scroll back towards the start of the list
+  const scrollTowardsStart = () => {
     if (scrollContainerRef.current) {
-      scrollContainerRef.current.scrollBy({ left: -320, behavior: 'smooth' });
+      scrollContainerRef.current.scrollBy({
+        left: isRtl ? 320 : -320,
+        behavior: 'smooth',
+      });
     }
   };
 
-  const scrollTowardsRight = () => {
+  // Scroll forward towards the end of the list
+  const scrollTowardsEnd = () => {
     if (scrollContainerRef.current) {
-      scrollContainerRef.current.scrollBy({ left: 320, behavior: 'smooth' });
+      scrollContainerRef.current.scrollBy({
+        left: isRtl ? -320 : 320,
+        behavior: 'smooth',
+      });
     }
   };
 
@@ -261,11 +274,13 @@ export default function VideoReviewsSection({ initialReviews = [] }: VideoReview
     return null;
   }
 
+  const isEn = language === 'en';
+
   return (
     <section
       ref={sectionRef}
       className="py-12 sm:py-24 bg-[#F8F5EF] relative overflow-hidden border-t border-[#C49A45]/20"
-      dir="rtl"
+      dir={direction}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
@@ -288,50 +303,78 @@ export default function VideoReviewsSection({ initialReviews = [] }: VideoReview
             </p>
           </div>
 
-          {/* Right Header Controls */}
+          {/* Controls: Live Badge + Navigation Buttons */}
           <div className="flex items-center gap-3 sm:gap-4 self-start lg:self-end">
             <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white border border-[#C49A45]/30 text-[11px] sm:text-xs font-bold text-[#171717] shadow-sm">
               <span className="w-2 h-2 rounded-full bg-[#C49A45] animate-pulse" />
               <span>{t('مراجعات فيديو مباشرة', 'Live video reviews')}</span>
             </div>
 
-            {/* Carousel navigation buttons */}
+            {/* Carousel navigation buttons - respect language direction */}
             <div className="flex items-center gap-2">
               <button
                 type="button"
-                onClick={scrollTowardsRight}
+                onClick={scrollTowardsStart}
                 className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-white hover:bg-[#C49A45] text-[#171717] hover:text-white border border-[#C49A45]/30 flex items-center justify-center transition-all shadow-sm active:scale-95 cursor-pointer"
-                aria-label="Scroll right"
+                aria-label={isEn ? 'Previous reviews' : 'السابق'}
               >
-                <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5" />
+                {isRtl ? (
+                  <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5" />
+                ) : (
+                  <ChevronLeft className="w-4 h-4 sm:w-5 sm:h-5" />
+                )}
               </button>
               <button
                 type="button"
-                onClick={scrollTowardsLeft}
+                onClick={scrollTowardsEnd}
                 className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-white hover:bg-[#C49A45] text-[#171717] hover:text-white border border-[#C49A45]/30 flex items-center justify-center transition-all shadow-sm active:scale-95 cursor-pointer"
-                aria-label="Scroll left"
+                aria-label={isEn ? 'Next reviews' : 'التالي'}
               >
-                <ChevronLeft className="w-4 h-4 sm:w-5 sm:h-5" />
+                {isRtl ? (
+                  <ChevronLeft className="w-4 h-4 sm:w-5 sm:h-5" />
+                ) : (
+                  <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5" />
+                )}
               </button>
             </div>
           </div>
         </div>
 
-        {/* Video Cards Grid / Carousel */}
+        {/* Video Cards Grid / Carousel
+            - On Start side (Right in RTL, Left in LTR): Has spacing from the mobile screen edge (ps-2 sm:ps-0)
+            - On End side (Left in RTL, Right in LTR): Extends fully to 0px screen edge (-me-4 sm:me-0 pe-0) with NO trailing gap
+        */}
         <div
           ref={scrollContainerRef}
-          className="flex gap-4 sm:gap-6 overflow-x-auto pb-6 pt-2 scrollbar-none no-scrollbar snap-x snap-mandatory px-4 sm:px-0"
+          className="flex gap-4 sm:gap-6 overflow-x-auto pb-6 pt-2 scrollbar-none no-scrollbar snap-x snap-mandatory ps-2 sm:ps-0 pe-0 -me-4 sm:me-0"
           style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
         >
           {reviews.map((rev, idx) => {
             const isPlayingThis = playingIndex === idx;
             const parsed = parseVideoUrl(rev.videoUrl);
 
+            // Localized Author Name and Quote
+            const authorName = isEn
+              ? rev.authorNameEn || (rev.authorHandle ? rev.authorHandle.replace(/^@/, '') : rev.authorName)
+              : rev.authorName;
+
+            const quote = isEn && rev.quoteEn ? rev.quoteEn : rev.quoteAr;
+
+            const badgeText = rev.badgeText
+              ? isEn
+                ? rev.badgeText === 'تجربة موثقة'
+                  ? 'VERIFIED'
+                  : rev.badgeText
+                : rev.badgeText
+              : isEn
+              ? 'REAL REVIEW'
+              : 'تجربة موثقة';
+
             return (
               <div
                 key={rev.id || idx}
                 onClick={() => handleCardClick(idx)}
-                className={`group relative flex-shrink-0 w-[240px] sm:w-[280px] lg:w-[300px] h-[420px] sm:h-[490px] lg:h-[530px] rounded-[24px] sm:rounded-[30px] overflow-hidden bg-black border-2 transition-all duration-300 shadow-xl cursor-pointer snap-start flex flex-col justify-between p-4 sm:p-5 select-none first:mr-1 sm:first:mr-0 ${
+                className={`group relative flex-shrink-0 w-[240px] sm:w-[280px] lg:w-[300px] h-[420px] sm:h-[490px] lg:h-[530px] rounded-[24px] sm:rounded-[30px] overflow-hidden bg-black border-2 transition-all duration-300 shadow-xl cursor-pointer snap-start flex flex-col justify-between p-4 sm:p-5 select-none ${
                   isPlayingThis
                     ? 'border-[#C49A45] shadow-[0_0_25px_rgba(196,154,69,0.35)] ring-2 ring-[#C49A45]/40'
                     : 'border-[#1E1E1E] hover:border-[#C49A45]/70'
@@ -341,7 +384,7 @@ export default function VideoReviewsSection({ initialReviews = [] }: VideoReview
                 <div className="absolute inset-0 z-0">
                   <Image
                     src={rev.posterImage}
-                    alt={rev.authorName}
+                    alt={authorName}
                     fill
                     className={`object-cover object-center transition-transform duration-700 ${
                       !isPlayingThis ? 'group-hover:scale-105' : ''
@@ -405,7 +448,7 @@ export default function VideoReviewsSection({ initialReviews = [] }: VideoReview
                       <span>
                         {isPlayingThis
                           ? t('جاري المشاهدة', 'PLAYING')
-                          : rev.badgeText || 'REAL REVIEW'}
+                          : badgeText}
                       </span>
                     </span>
                   </div>
@@ -417,7 +460,7 @@ export default function VideoReviewsSection({ initialReviews = [] }: VideoReview
                         type="button"
                         onClick={toggleMute}
                         className="w-8 h-8 rounded-full bg-black/75 hover:bg-[#C49A45] text-white hover:text-black border border-white/20 flex items-center justify-center transition-all shadow-md cursor-pointer"
-                        title={isMuted ? 'تشغيل الصوت' : 'كتم الصوت'}
+                        title={isMuted ? (isEn ? 'Unmute' : 'تشغيل الصوت') : (isEn ? 'Mute' : 'كتم الصوت')}
                       >
                         {isMuted ? (
                           <VolumeX className="w-3.5 h-3.5 text-amber-300" />
@@ -433,7 +476,7 @@ export default function VideoReviewsSection({ initialReviews = [] }: VideoReview
                           stopAndReset();
                         }}
                         className="w-8 h-8 rounded-full bg-black/75 hover:bg-red-600 text-white border border-white/20 flex items-center justify-center transition-all shadow-md cursor-pointer"
-                        title="إيقاف الفيديو والرجوع للبداية"
+                        title={isEn ? 'Close & Reset' : 'إيقاف الفيديو والرجوع للبداية'}
                       >
                         <X className="w-3.5 h-3.5" />
                       </button>
@@ -479,27 +522,27 @@ export default function VideoReviewsSection({ initialReviews = [] }: VideoReview
                       className="px-3 py-1 rounded-full bg-black/85 backdrop-blur-md border border-[#DFC27A]/70 text-white text-[10px] font-bold flex items-center gap-1.5 shadow-xl hover:bg-black transition-all cursor-pointer animate-pulse whitespace-nowrap"
                     >
                       <VolumeX className="w-3 h-3 text-[#DFC27A]" />
-                      <span>انقر لتشغيل الصوت 🔊</span>
+                      <span>{isEn ? 'Tap to unmute 🔊' : 'انقر لتشغيل الصوت 🔊'}</span>
                     </button>
                   </div>
                 )}
 
-                {/* 6. Bottom Row: Rating + Quote + Author Name + Platform / Shoppable Tag */}
+                {/* 6. Bottom Row: Rating + Quote + Author Name + Platform */}
                 <div className="relative z-20 space-y-1.5 pt-2">
                   <div className="flex items-center gap-1 text-amber-400">
                     {[...Array(5)].map((_, i) => (
                       <Star key={i} className="w-3 h-3 fill-amber-400 text-amber-400" />
                     ))}
-                    <span className="text-[10px] text-white/80 font-bold mr-1">5.0</span>
+                    <span className="text-[10px] text-white/80 font-bold mx-1">5.0</span>
                   </div>
 
                   <p className="text-xs text-white/95 font-medium line-clamp-2 leading-relaxed drop-shadow">
-                    &ldquo;{rev.quoteAr}&rdquo;
+                    &ldquo;{quote}&rdquo;
                   </p>
 
                   <div className="flex items-center justify-between pt-1 border-t border-white/10">
                     <h4 className="text-xs sm:text-sm font-black text-white drop-shadow-md">
-                      {rev.authorName}
+                      {authorName}
                     </h4>
                     <span className="text-[10px] font-black tracking-wider text-[#DFC27A] uppercase bg-black/50 px-2 py-0.5 rounded-md border border-[#DFC27A]/30">
                       {rev.platform || 'REELS'}
@@ -509,8 +552,6 @@ export default function VideoReviewsSection({ initialReviews = [] }: VideoReview
               </div>
             );
           })}
-          {/* Spacer for comfortable trailing padding on mobile horizontal scroll */}
-          <div className="w-3 flex-shrink-0 sm:hidden" />
         </div>
       </div>
     </section>

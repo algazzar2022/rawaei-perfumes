@@ -22,6 +22,7 @@ export async function PUT(
       where: { id },
       data: {
         authorName: body.authorName,
+        authorNameEn: body.authorNameEn !== undefined ? body.authorNameEn : undefined,
         authorHandle: body.authorHandle,
         authorAvatar: body.authorAvatar,
         quoteAr: body.quoteAr,

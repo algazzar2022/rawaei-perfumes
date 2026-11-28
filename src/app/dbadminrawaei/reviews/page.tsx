@@ -38,6 +38,7 @@ export default function AdminVideoReviewsPage() {
 
   const [formData, setFormData] = useState({
     authorName: '',
+    authorNameEn: '',
     authorHandle: '',
     quoteAr: '',
     quoteEn: '',
@@ -74,6 +75,7 @@ export default function AdminVideoReviewsPage() {
     setEditingReview(null);
     setFormData({
       authorName: '',
+      authorNameEn: '',
       authorHandle: '@',
       quoteAr: '',
       quoteEn: '',
@@ -95,6 +97,7 @@ export default function AdminVideoReviewsPage() {
     setEditingReview(rev);
     setFormData({
       authorName: rev.authorName,
+      authorNameEn: rev.authorNameEn || '',
       authorHandle: rev.authorHandle || '',
       quoteAr: rev.quoteAr,
       quoteEn: rev.quoteEn || '',
@@ -119,12 +122,17 @@ export default function AdminVideoReviewsPage() {
     setSaving(true);
 
     try {
-      // Auto-translate quote in the background
+      // Auto-translate quote & name in the background
       let translatedQuoteEn = formData.quoteEn.trim();
+      let translatedNameEn = formData.authorNameEn.trim();
       try {
         if (formData.quoteAr.trim()) {
           const trans = await autoTranslate(formData.quoteAr.trim());
           if (trans) translatedQuoteEn = trans;
+        }
+        if (!translatedNameEn && formData.authorName.trim()) {
+          const transName = await autoTranslate(formData.authorName.trim());
+          if (transName) translatedNameEn = transName;
         }
       } catch (transErr) {
         console.warn('Review translation warning:', transErr);
@@ -132,6 +140,7 @@ export default function AdminVideoReviewsPage() {
 
       const payload = {
         ...formData,
+        authorNameEn: translatedNameEn || (formData.authorHandle ? formData.authorHandle.replace(/^@/, '') : formData.authorName.trim()),
         quoteEn: translatedQuoteEn || formData.quoteAr.trim(),
       };
 
@@ -247,9 +256,9 @@ export default function AdminVideoReviewsPage() {
             onSubmit={handleSubmit}
             className="bg-white rounded-3xl p-6 sm:p-8 border border-[#DFC27A]/40 shadow-sm space-y-6 text-xs"
           >
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
               <div className="space-y-1.5">
-                <label className="text-black font-black text-xs block">اسم المؤثر / العميل *</label>
+                <label className="text-black font-black text-xs block">اسم المؤثر / العميل (عربي) *</label>
                 <input
                   type="text"
                   required
@@ -257,6 +266,18 @@ export default function AdminVideoReviewsPage() {
                   value={formData.authorName}
                   onChange={(e) => setFormData({ ...formData, authorName: e.target.value })}
                   className="w-full bg-[#FAF8F5] border border-[#DFC27A]/40 rounded-xl px-4 py-2.5 text-xs text-black font-bold placeholder-[#777777] focus:outline-none focus:border-[#C49A45] focus:bg-white"
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="text-black font-black text-xs block">الاسم بالإنجليزية (English Name)</label>
+                <input
+                  type="text"
+                  placeholder="e.g. Menna Ehab"
+                  value={formData.authorNameEn}
+                  onChange={(e) => setFormData({ ...formData, authorNameEn: e.target.value })}
+                  className="w-full bg-[#FAF8F5] border border-[#DFC27A]/40 rounded-xl px-4 py-2.5 text-xs text-black font-bold placeholder-[#777777] focus:outline-none focus:border-[#C49A45] focus:bg-white"
+                  dir="ltr"
                 />
               </div>
 

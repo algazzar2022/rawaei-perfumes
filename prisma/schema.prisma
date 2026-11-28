@@ -513,6 +513,7 @@ model SiteSetting {
 model VideoReview {
   id              String      @id @default(uuid())
   authorName      String      // e.g. Menna Ehab, Ahmed El Kholy
+  authorNameEn    String?     // English display name
   authorHandle    String?     // e.g. @mennaehab, @ahmedelkholy612
   authorAvatar    String?     // profile image URL
   quoteAr         String      // e.g. "ريحتك حلوة كل يوم فعلاً.. ثبات فظيع"
