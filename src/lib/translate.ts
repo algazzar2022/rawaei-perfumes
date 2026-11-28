@@ -9,10 +9,21 @@ async function directBrowserTranslate(text: string, from = 'ar', to = 'en'): Pro
   if (!text || !text.trim()) return '';
   const clean = text.trim();
   try {
-    const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=${from}&tl=${to}&dt=t&q=${encodeURIComponent(
-      clean
-    )}`;
-    const res = await fetch(url);
+    const url = 'https://translate.googleapis.com/translate_a/single';
+    const params = new URLSearchParams({
+      client: 'gtx',
+      sl: from,
+      tl: to,
+      dt: 't',
+      q: clean,
+    });
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded;charset=utf-8',
+      },
+      body: params.toString(),
+    });
     if (res.ok) {
       const data = await res.json();
       if (Array.isArray(data) && Array.isArray(data[0])) {

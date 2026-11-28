@@ -6,54 +6,27 @@ async function translateText(text: string, from = 'ar', to = 'en'): Promise<stri
   if (!text || !text.trim()) return '';
   const cleanText = text.trim();
 
-  // 1. Try MyMemory API (Very reliable, generous limits, does not block serverless IP)
+  // 1. Primary: Google Translate via HTTP POST (Handles large texts, HTML tags, no URL length limits)
   try {
-    const myMemoryUrl = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(
-      cleanText
-    )}&langpair=${from}|${to}`;
-    const res = await fetch(myMemoryUrl, {
-      headers: {
-        'User-Agent': 'RawaeiPerfumes/1.0',
-      },
-      cache: 'no-store',
+    const gUrl = 'https://translate.googleapis.com/translate_a/single';
+    const params = new URLSearchParams({
+      client: 'gtx',
+      sl: from,
+      tl: to,
+      dt: 't',
+      q: cleanText,
     });
-    if (res.ok) {
-      const data = await res.json();
-      if (
-        data &&
-        data.responseData &&
-        data.responseData.translatedText &&
-        data.responseStatus === 200
-      ) {
-        const result = data.responseData.translatedText.trim();
-        // Check it didn't just echo the exact same text or give quota message
-        if (
-          result &&
-          !result.toUpperCase().includes('MYMEMORY WARNING') &&
-          result !== cleanText
-        ) {
-          return result;
-        }
-        if (result && result !== cleanText) {
-          return result;
-        }
-      }
-    }
-  } catch (err) {
-    console.warn('MyMemory translation failed, falling back to Google:', err);
-  }
 
-  // 2. Fallback to Google Translate endpoint
-  try {
-    const gUrl = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=${from}&tl=${to}&dt=t&q=${encodeURIComponent(
-      cleanText
-    )}`;
     const res = await fetch(gUrl, {
+      method: 'POST',
       headers: {
+        'Content-Type': 'application/x-www-form-urlencoded;charset=utf-8',
         'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)',
       },
+      body: params.toString(),
       cache: 'no-store',
     });
+
     if (res.ok) {
       const data = await res.json();
       if (Array.isArray(data) && Array.isArray(data[0])) {
@@ -64,7 +37,42 @@ async function translateText(text: string, from = 'ar', to = 'en'): Promise<stri
       }
     }
   } catch (err) {
-    console.warn('Google translation failed:', err);
+    console.warn('Google Translate POST failed, falling back to MyMemory:', err);
+  }
+
+  // 2. Secondary fallback: MyMemory API (Reliable for short plain text < 500 chars)
+  if (cleanText.length <= 500 && !cleanText.includes('<')) {
+    try {
+      const myMemoryUrl = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(
+        cleanText
+      )}&langpair=${from}|${to}`;
+      const res = await fetch(myMemoryUrl, {
+        headers: {
+          'User-Agent': 'RawaeiPerfumes/1.0',
+        },
+        cache: 'no-store',
+      });
+      if (res.ok) {
+        const data = await res.json();
+        if (
+          data &&
+          data.responseData &&
+          data.responseData.translatedText &&
+          data.responseStatus === 200
+        ) {
+          const result = data.responseData.translatedText.trim();
+          if (
+            result &&
+            !result.toUpperCase().includes('MYMEMORY WARNING') &&
+            result !== cleanText
+          ) {
+            return result;
+          }
+        }
+      }
+    } catch (err) {
+      console.warn('MyMemory translation fallback failed:', err);
+    }
   }
 
   // Return original text if translation failed

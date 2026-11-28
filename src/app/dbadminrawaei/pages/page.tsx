@@ -78,8 +78,8 @@ export default function AdminPagesManager() {
         if (transContent) setContentEn(transContent);
       }
       setActiveLangTab('EN');
-      setMessage('تمت ترجمة المحتوى إلى الإنجليزية بنجاح! يمكنك الآن مراجعته وتعديله.');
-      setTimeout(() => setMessage(null), 4000);
+      setMessage('تمت ترجمة المحتوى إلى الإنجليزية بنجاح! تم نقلك إلى تبويب الإنجليزية للمراجعة والتعديل. ✨');
+      setTimeout(() => setMessage(null), 5000);
     } catch (err) {
       console.error('Translation error:', err);
       alert('تعذرت الترجمة التلقائية حالياً. يُرجى المحاولة مرة أخرى.');
@@ -94,28 +94,38 @@ export default function AdminPagesManager() {
     setMessage(null);
 
     try {
-      // Auto-translate Arabic inputs to English in background if English is empty
       let translatedTitleEn = titleEn.trim();
       let translatedContentEn = contentEn.trim();
 
-      try {
-        if (!translatedTitleEn && titleAr.trim()) {
-          const transTitle = await autoTranslate(titleAr.trim());
-          if (transTitle) {
-            translatedTitleEn = transTitle;
-            setTitleEn(transTitle);
+      // If user is editing in Arabic tab, or English fields are missing, translate automatically
+      if (activeLangTab === 'AR' || !translatedTitleEn || !translatedContentEn) {
+        try {
+          if (titleAr.trim()) {
+            const transTitle = await autoTranslate(titleAr.trim());
+            if (transTitle) {
+              translatedTitleEn = transTitle;
+              setTitleEn(transTitle);
+            }
           }
-        }
-        if (!translatedContentEn && contentAr.trim()) {
-          const transContent = await autoTranslate(contentAr.trim());
-          if (transContent) {
-            translatedContentEn = transContent;
-            setContentEn(transContent);
+          if (contentAr.trim()) {
+            const transContent = await autoTranslate(contentAr.trim());
+            if (transContent) {
+              translatedContentEn = transContent;
+              setContentEn(transContent);
+            }
           }
+        } catch (transErr) {
+          console.warn('Page translation warning:', transErr);
         }
-      } catch (transErr) {
-        console.warn('Page translation warning:', transErr);
       }
+
+      // Clean up any accidental heading paragraph nesting
+      const cleanContentAr = contentAr
+        .replace(/<h([1-6])>\s*<p>/gi, '<h$1>')
+        .replace(/<\/p>\s*<\/h([1-6])>/gi, '</h$1>');
+      const cleanContentEn = (translatedContentEn || cleanContentAr)
+        .replace(/<h([1-6])>\s*<p>/gi, '<h$1>')
+        .replace(/<\/p>\s*<\/h([1-6])>/gi, '</h$1>');
 
       const token = typeof window !== 'undefined' ? localStorage.getItem('rawaei_admin_token') : null;
       const headers: Record<string, string> = {
@@ -132,8 +142,8 @@ export default function AdminPagesManager() {
           slug: selectedSlug,
           titleAr,
           titleEn: translatedTitleEn || titleAr,
-          contentAr,
-          contentEn: translatedContentEn || contentAr,
+          contentAr: cleanContentAr,
+          contentEn: cleanContentEn,
           isActive: true,
         }),
       });

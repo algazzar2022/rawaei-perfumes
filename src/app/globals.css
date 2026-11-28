@@ -287,6 +287,14 @@ body {
   color: #000000 !important;
 }
 
+/* Allow Rich Text Editor custom text colors (e.g. Gold) to render accurately */
+.admin-light .rich-text-content [style*="color"],
+.admin-light .rich-text-content font[color],
+.admin-light .rich-text-preview [style*="color"],
+.admin-light .rich-text-preview font[color] {
+  color: inherit !important;
+}
+
 .admin-light .glass-card:hover {
   border-color: rgba(196, 154, 69, 0.5) !important;
   box-shadow: 0 10px 30px -4px rgba(152, 112, 43, 0.14) !important;

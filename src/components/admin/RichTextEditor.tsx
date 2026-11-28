@@ -62,7 +62,12 @@ export default function RichTextEditor({
 
   const handleInput = () => {
     if (editorRef.current) {
-      onChange(editorRef.current.innerHTML);
+      let rawHtml = editorRef.current.innerHTML;
+      // Clean up accidental nesting of <p> inside headings
+      rawHtml = rawHtml
+        .replace(/<h([1-6])>\s*<p>/gi, '<h$1>')
+        .replace(/<\/p>\s*<\/h([1-6])>/gi, '</h$1>');
+      onChange(rawHtml);
     }
   };
 
@@ -317,7 +322,7 @@ export default function RichTextEditor({
               }}
               style={{ minHeight }}
               data-placeholder={placeholder}
-              className="outline-none text-black text-sm sm:text-base leading-relaxed space-y-3 prose max-w-none focus:outline-none empty:before:content-[attr(data-placeholder)] empty:before:text-neutral-400 empty:before:pointer-events-none"
+              className="rich-text-content outline-none text-neutral-800 text-sm sm:text-base leading-relaxed space-y-4 max-w-none font-cairo [&_h1]:text-2xl sm:[&_h1]:text-3xl [&_h1]:font-black [&_h1]:text-black [&_h1]:mt-6 [&_h1]:mb-3 [&_h2]:text-xl sm:[&_h2]:text-2xl [&_h2]:font-black [&_h2]:text-black [&_h2]:mt-6 [&_h2]:mb-3 [&_h3]:text-lg sm:[&_h3]:text-xl [&_h3]:font-bold [&_h3]:text-black [&_h3]:mt-5 [&_h3]:mb-2 [&_p]:text-neutral-800 [&_p]:font-normal [&_p]:leading-relaxed [&_p]:my-2.5 [&_strong]:font-bold [&_strong]:text-black [&_b]:font-bold [&_b]:text-black [&_ul]:list-disc [&_ul]:pr-6 [&_ul]:pl-6 [&_ol]:list-decimal [&_ol]:pr-6 [&_ol]:pl-6 [&_li]:my-1.5 [&_blockquote]:border-r-4 [&_blockquote]:border-[#C49A45] [&_blockquote]:pr-4 [&_blockquote]:my-4 [&_blockquote]:italic [&_blockquote]:bg-amber-50/50 [&_blockquote]:p-3.5 [&_blockquote]:rounded-l-xl focus:outline-none empty:before:content-[attr(data-placeholder)] empty:before:text-neutral-400 empty:before:pointer-events-none"
             />
           </div>
 
@@ -330,7 +335,7 @@ export default function RichTextEditor({
               </div>
               <div
                 dangerouslySetInnerHTML={{ __html: value || '<p className="text-neutral-400">لا يوجد محتوى للمعاينة حتى الآن...</p>' }}
-                className="text-black text-sm sm:text-base leading-relaxed space-y-4"
+                className="rich-text-preview text-neutral-800 text-sm sm:text-base leading-relaxed space-y-4 max-w-none font-cairo [&_h1]:text-2xl sm:[&_h1]:text-3xl [&_h1]:font-black [&_h1]:text-black [&_h1]:mt-6 [&_h1]:mb-3 [&_h2]:text-xl sm:[&_h2]:text-2xl [&_h2]:font-black [&_h2]:text-black [&_h2]:mt-6 [&_h2]:mb-3 [&_h3]:text-lg sm:[&_h3]:text-xl [&_h3]:font-bold [&_h3]:text-black [&_h3]:mt-5 [&_h3]:mb-2 [&_p]:text-neutral-800 [&_p]:font-normal [&_p]:leading-relaxed [&_p]:my-2.5 [&_strong]:font-bold [&_strong]:text-black [&_b]:font-bold [&_b]:text-black [&_ul]:list-disc [&_ul]:pr-6 [&_ul]:pl-6 [&_ol]:list-decimal [&_ol]:pr-6 [&_ol]:pl-6 [&_li]:my-1.5 [&_blockquote]:border-r-4 [&_blockquote]:border-[#C49A45] [&_blockquote]:pr-4 [&_blockquote]:my-4 [&_blockquote]:italic [&_blockquote]:bg-amber-50/50 [&_blockquote]:p-3.5 [&_blockquote]:rounded-l-xl"
               />
             </div>
           )}
