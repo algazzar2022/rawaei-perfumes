@@ -74,7 +74,7 @@ export async function compressVideo(
   const {
     maxWidth = 540,
     maxHeight = 960,
-    targetMaxMB = 2.0,
+    targetMaxMB = 1.6,
     fps = 24,
     onProgress,
   } = options;
@@ -138,12 +138,12 @@ export async function compressVideo(
       width = width - (width % 2);
       height = height - (height % 2);
 
-      // 3. Calculate target bitrate to ensure output is <= targetMaxMB
+      // 3. Calculate target bitrate to ensure output is <= targetMaxMB (safe for base64 database storage)
       const safeDuration = Math.max(duration, 3);
       const targetMaxBytes = targetMaxMB * 1024 * 1024;
       const targetBitrate = Math.max(
-        400_000,
-        Math.min(1_200_000, Math.floor((targetMaxBytes * 8) / safeDuration))
+        350_000,
+        Math.min(900_000, Math.floor((targetMaxBytes * 8) / safeDuration))
       );
 
       // 4. Setup Canvas

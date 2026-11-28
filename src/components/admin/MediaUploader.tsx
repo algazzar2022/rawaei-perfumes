@@ -65,7 +65,7 @@ export default function MediaUploader({
           const compressed = await compressVideo(file, {
             maxWidth: 540,
             maxHeight: 960,
-            targetMaxMB: 2.0,
+            targetMaxMB: 1.6,
             fps: 24,
             onProgress: (percent) => setVideoProgress(percent),
           });
@@ -81,17 +81,17 @@ export default function MediaUploader({
           }
         } catch (compErr: any) {
           console.warn('Video compression fallback notice:', compErr);
-          if (file.size > 4.2 * 1024 * 1024) {
+          if (file.size > 3.5 * 1024 * 1024) {
             throw new Error(
-              `حجم الفيديو (${formatBytes(file.size)}) كبير جداً ويتجاوز حد الرفع (4.2 ميجابايت). تعذر ضغط هذه الصيغة بالمتصفح. يُرجى استخدام خيار "رابط فيديو" بالأعلى لوضع رابط يوتيوب شورتس أو ريلز وبدون أي قيود حجم.`
+              `حجم الفيديو (${formatBytes(file.size)}) كبير جداً ويتجاوز حد الرفع. تعذر ضغط هذه الصيغة بالمتصفح. يُرجى استخدام خيار "رابط فيديو" بالأعلى لوضع رابط يوتيوب شورتس أو ريلز وبدون أي قيود حجم.`
             );
           }
         } finally {
           setCompressingVideo(false);
         }
       } else if (isImageFile) {
-        // 2. If it's an image, compress it in the browser first!
-        const compressed = await compressImage(file, 1600, 1600, 0.82);
+        // 2. If it's an image, compress it in the browser first! (Max 1000px, 0.75 quality for super lightweight posters)
+        const compressed = await compressImage(file, 1000, 1000, 0.75);
         fileToUpload = compressed.file;
 
         if (compressed.savedPercent > 0) {
@@ -103,10 +103,10 @@ export default function MediaUploader({
         }
       }
 
-      // Pre-check size before sending to Vercel
-      if (fileToUpload.size > 4.2 * 1024 * 1024) {
+      // Pre-check size before sending to Vercel (must stay <= 3.0 MB so base64 doesn't hit 4.5MB limit)
+      if (fileToUpload.size > 3.0 * 1024 * 1024) {
         throw new Error(
-          `حجم الملف بعد الضغط (${formatBytes(fileToUpload.size)}) ما زال أكبر من حد السيرفر (4.2 ميجابايت). يُرجى تقصير مدة الفيديو أو لصق رابطه من يوتيوب شورتس عبر خيار "رابط فيديو" بالأعلى.`
+          `حجم الملف بعد المعالجة (${formatBytes(fileToUpload.size)}) ما زال كبيراً للتخزين المباشر. يُرجى تقصير مدة الفيديو أو لصق رابطه من يوتيوب شورتس أو ريلز عبر خيار "رابط فيديو" بالأعلى.`
         );
       }
 

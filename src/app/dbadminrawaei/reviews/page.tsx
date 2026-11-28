@@ -144,14 +144,32 @@ export default function AdminVideoReviewsPage() {
         quoteEn: translatedQuoteEn || formData.quoteAr.trim(),
       };
 
+      const payloadString = JSON.stringify(payload);
+      if (payloadString.length > 4.2 * 1024 * 1024) {
+        throw new Error(
+          'حجم الفيديو والصور المرفقة كبير جداً لتخزينه في قاعدة البيانات (تجاوز 4.2MB). يُرجى اختيار فيديو أقصر أو لصق رابط الفيديو المباشر من يوتيوب شورتس أو ريلز عبر خيار "رابط فيديو".'
+        );
+      }
+
       if (editingReview) {
         // Update
         const res = await fetch(`/api/video-reviews/${editingReview.id}`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload),
+          body: payloadString,
         });
-        const data = await res.json();
+
+        const responseText = await res.text();
+        let data: any = {};
+        try {
+          data = JSON.parse(responseText);
+        } catch {
+          if (res.status === 413) {
+            throw new Error('حجم بيانات الفيديو تجاوز الحد الأقصى للسيرفر (4.5MB). يُرجى اختيار فيديو أقصر أو استخدام خيار "رابط فيديو".');
+          }
+          throw new Error(`خطأ في استجابة السيرفر (${res.status}): ${responseText.substring(0, 100)}`);
+        }
+
         if (!res.ok) throw new Error(data.error || 'فشل تعديل المراجعة');
         setSuccessMsg('تمت الترجمة وتعديل مراجعة الفيديو بنجاح');
       } else {
@@ -159,9 +177,20 @@ export default function AdminVideoReviewsPage() {
         const res = await fetch('/api/video-reviews', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload),
+          body: payloadString,
         });
-        const data = await res.json();
+
+        const responseText = await res.text();
+        let data: any = {};
+        try {
+          data = JSON.parse(responseText);
+        } catch {
+          if (res.status === 413) {
+            throw new Error('حجم بيانات الفيديو تجاوز الحد الأقصى للسيرفر (4.5MB). يُرجى اختيار فيديو أقصر أو استخدام خيار "رابط فيديو".');
+          }
+          throw new Error(`خطأ في استجابة السيرفر (${res.status}): ${responseText.substring(0, 100)}`);
+        }
+
         if (!res.ok) throw new Error(data.error || 'فشل إضافة المراجعة');
         setSuccessMsg('تمت الترجمة وإضافة مراجعة الفيديو بنجاح');
       }
