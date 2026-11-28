@@ -77,12 +77,15 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const router = useRouter();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [currentUser, setCurrentUser] = useState<{ name: string; email: string; role: string } | null>(null);
-  const [authChecking, setAuthChecking] = useState(true);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   // Authenticate session on client
   useEffect(() => {
     if (pathname === '/dbadminrawaei/login') {
-      setAuthChecking(false);
       return;
     }
 
@@ -104,13 +107,20 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       } catch (err) {
         console.error('Auth verification error:', err);
         router.push('/dbadminrawaei/login');
-      } finally {
-        setAuthChecking(false);
       }
     };
 
     checkAuth();
   }, [pathname, router]);
+
+  // Route access protection: redirect unauthorized manager attempts back to dashboard
+  useEffect(() => {
+    if (mounted && currentUser && currentUser.role !== 'ADMIN') {
+      if (!isRouteAllowed(pathname, currentUser.role)) {
+        router.replace('/dbadminrawaei');
+      }
+    }
+  }, [pathname, currentUser, mounted, router]);
 
   // Skip layout styling on /dbadminrawaei/login
   if (pathname === '/dbadminrawaei/login') {
@@ -129,30 +139,11 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     }
   };
 
-  // Route access protection: redirect unauthorized manager attempts back to dashboard
-  useEffect(() => {
-    if (!authChecking && currentUser) {
-      if (!isRouteAllowed(pathname, currentUser.role)) {
-        router.replace('/dbadminrawaei');
-      }
-    }
-  }, [pathname, currentUser, authChecking, router]);
-
-  // Loading state while checking auth
-  if (authChecking) {
-    return (
-      <div className="min-h-screen bg-[#FAF8F5] flex flex-col items-center justify-center gap-3 text-black" dir="rtl">
-        <div className="w-10 h-10 border-4 border-[#C49A45]/30 border-t-[#C49A45] rounded-full animate-spin" />
-        <span className="text-xs font-black tracking-wide text-black">جاري التحقق من الصلاحيات الإدارية...</span>
-      </div>
-    );
-  }
-
-  const isSuperAdmin = currentUser?.role === 'ADMIN';
-  const displayedNavItems = isSuperAdmin
-    ? NAV_ITEMS
-    : NAV_ITEMS.filter((item) => MANAGER_ALLOWED_HREFS.includes(item.href));
-  const hasAccess = isSuperAdmin || isRouteAllowed(pathname, currentUser?.role);
+  const isManager = mounted && currentUser && currentUser.role !== 'ADMIN';
+  const displayedNavItems = isManager
+    ? NAV_ITEMS.filter((item) => MANAGER_ALLOWED_HREFS.includes(item.href))
+    : NAV_ITEMS;
+  const isUnauthorized = mounted && currentUser && currentUser.role !== 'ADMIN' && !isRouteAllowed(pathname, currentUser.role);
 
   return (
     <div className="admin-light min-h-screen flex bg-[#FAF8F5] text-black" dir="rtl">
@@ -244,15 +235,17 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
               <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
               <span className="text-black font-semibold">المسؤول:</span>
               <span className="font-bold text-black">{currentUser?.name || currentUser?.email || 'المسؤول الحالي'}</span>
-              <span
-                className={`text-[10px] font-black px-2.5 py-0.5 rounded-full border shadow-xs ${
-                  isSuperAdmin
-                    ? 'bg-amber-100 text-amber-950 border-amber-300'
-                    : 'bg-blue-100 text-blue-950 border-blue-300'
-                }`}
-              >
-                {isSuperAdmin ? '👑 سوبر أدمن' : '👔 مدير متجر'}
-              </span>
+              {mounted && currentUser && (
+                <span
+                  className={`text-[10px] font-black px-2.5 py-0.5 rounded-full border shadow-xs ${
+                    currentUser.role === 'ADMIN'
+                      ? 'bg-amber-100 text-amber-950 border-amber-300'
+                      : 'bg-blue-100 text-blue-950 border-blue-300'
+                  }`}
+                >
+                  {currentUser.role === 'ADMIN' ? '👑 سوبر أدمن' : '👔 مدير متجر'}
+                </span>
+              )}
             </div>
 
             <Link
@@ -268,16 +261,14 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
         {/* Content Container (Unified full page scrolling) */}
         <main className="flex-1 p-4 sm:p-8 bg-[#FAF8F5]">
-          {hasAccess ? (
-            children
-          ) : (
+          {isUnauthorized ? (
             <div className="max-w-xl mx-auto my-12 bg-white rounded-3xl p-8 border border-red-200 text-center shadow-lg">
               <div className="w-14 h-14 bg-red-50 text-red-600 rounded-2xl flex items-center justify-center mx-auto mb-4 border border-red-200">
                 <Shield className="w-7 h-7" />
               </div>
               <h3 className="text-lg font-black text-black mb-2">صلاحية وصول مقيدة</h3>
               <p className="text-xs text-neutral-600 font-bold mb-6">
-                هذا القسم مخصص للمسؤول العام (Super Admin) فقط. يتم تحويلك الآن إلى الأقسام المتاحة...
+                هذا القسم مخصص للمسؤول العام (Super Admin) فقط. يتم تحويلك الآن إلى لوحة التحكم...
               </p>
               <Link
                 href="/dbadminrawaei"
@@ -286,6 +277,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                 العودة إلى لوحة الإحصائيات
               </Link>
             </div>
+          ) : (
+            children
           )}
         </main>
       </div>
