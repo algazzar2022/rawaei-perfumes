@@ -109,6 +109,8 @@ model Product {
   slug            String            @unique
   descriptionAr   String
   descriptionEn   String
+  shortDescriptionAr String?
+  shortDescriptionEn String?
   price           Float
   compareAtPrice  Float?
   costPrice       Float?

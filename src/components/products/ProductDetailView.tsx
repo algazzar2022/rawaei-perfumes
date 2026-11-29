@@ -108,6 +108,9 @@ export default function ProductDetailView({ product, relatedProducts }: DetailPr
 
   const title = language === 'ar' ? product.nameAr : product.nameEn;
   const description = language === 'ar' ? product.descriptionAr : product.descriptionEn;
+  const shortDescription = language === 'ar'
+    ? (product.shortDescriptionAr || null)
+    : (product.shortDescriptionEn || null);
 
   const currentPrice = selectedSize.price;
   const comparePrice =
@@ -458,21 +461,33 @@ export default function ProductDetailView({ product, relatedProducts }: DetailPr
             )}
 
             {/* Short Description (Max 3 lines preview between Size and Add to Cart) */}
-            {description && (
-              <div className="space-y-1.5 pt-1">
-                <div className="flex items-center gap-1.5">
-                  <Sparkles className="w-3.5 h-3.5 text-[#C49A45]" />
-                  <span className="text-xs font-bold text-[#171717]">
-                    {t('نبذة موجزة عن العطر:', 'Fragrance Overview:')}
-                  </span>
+            {(shortDescription || description) && (() => {
+              const textToDisplay = shortDescription || description;
+              const hasHtml = /<[a-z][\s\S]*>/i.test(textToDisplay || '');
+
+              return (
+                <div className="space-y-1.5 pt-1">
+                  <div className="flex items-center gap-1.5">
+                    <Sparkles className="w-3.5 h-3.5 text-[#C49A45]" />
+                    <span className="text-xs font-bold text-[#171717]">
+                      {t('نبذة موجزة عن العطر:', 'Fragrance Overview:')}
+                    </span>
+                  </div>
+                  <div className="p-3 sm:p-3.5 rounded-2xl bg-white border border-[#DFC27A]/35 shadow-2xs">
+                    {hasHtml ? (
+                      <div
+                        className="text-xs sm:text-sm text-neutral-700 leading-relaxed font-medium line-clamp-3 prose prose-sm max-w-none [&_strong]:font-black [&_b]:font-black [&_strong]:text-[#171717] [&_b]:text-[#171717] [&_p]:my-0"
+                        dangerouslySetInnerHTML={{ __html: textToDisplay }}
+                      />
+                    ) : (
+                      <p className="text-xs sm:text-sm text-neutral-700 leading-relaxed font-medium line-clamp-3">
+                        {textToDisplay.split(/\n+/).map((p) => p.trim()).filter(Boolean).join(' ')}
+                      </p>
+                    )}
+                  </div>
                 </div>
-                <div className="p-3 sm:p-3.5 rounded-2xl bg-white border border-[#DFC27A]/35 shadow-2xs">
-                  <p className="text-xs sm:text-sm text-neutral-700 leading-relaxed font-medium line-clamp-3">
-                    {description.split(/\n+/).map((p) => p.trim()).filter(Boolean).join(' ')}
-                  </p>
-                </div>
-              </div>
-            )}
+              );
+            })()}
 
             {/* Quantity & CTA Buttons */}
             <div className="space-y-3 pt-2">
@@ -780,45 +795,53 @@ export default function ProductDetailView({ product, relatedProducts }: DetailPr
             </div>
           );
 
-          const renderDescriptionCard = () => (
-            <div className="bg-white rounded-3xl border border-[#DFC27A]/40 p-6 sm:p-8 shadow-sm flex flex-col justify-between space-y-5 h-full">
-              <div className="space-y-4">
-                <div className="flex items-center gap-2.5 pb-3 border-b border-[#DFC27A]/30">
-                  <div className="w-9 h-9 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-center text-[#C49A45]">
-                    <Sparkles className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <h4 className="text-sm font-black text-black">
-                      {t('عن العطر وتفاصيل الرائحة', 'Fragrance Profile & Story')}
-                    </h4>
-                    <span className="text-[10px] text-[#98702B] font-bold">
-                      {t('قصة وتفاصيل العطر الملكي', 'Royal Story & Olfactory Details')}
-                    </span>
-                  </div>
-                </div>
+          const renderDescriptionCard = () => {
+            const hasHtml = /<[a-z][\s\S]*>/i.test(description || '');
 
-                <div className="text-xs sm:text-sm text-neutral-800 leading-relaxed sm:leading-loose whitespace-pre-line font-medium space-y-3">
-                  {description ? (
-                    description.split(/\n\s*\n/).map((para, idx) => (
-                      <p key={idx} className="my-1.5 last:mb-0 first:mt-0">
-                        {para.trim()}
+            return (
+              <div className="bg-white rounded-3xl border border-[#DFC27A]/40 p-6 sm:p-8 shadow-sm flex flex-col justify-between space-y-5 h-full">
+                <div className="space-y-4">
+                  <div className="flex items-center gap-2.5 pb-3 border-b border-[#DFC27A]/30">
+                    <div className="w-9 h-9 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-center text-[#C49A45]">
+                      <Sparkles className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <h4 className="text-sm font-black text-black">
+                        {t('عن العطر وتفاصيل الرائحة', 'Fragrance Profile & Story')}
+                      </h4>
+                      <span className="text-[10px] text-[#98702B] font-bold">
+                        {t('قصة وتفاصيل العطر الملكي', 'Royal Story & Olfactory Details')}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="text-xs sm:text-sm text-neutral-800 leading-relaxed sm:leading-loose font-medium space-y-3 prose prose-sm max-w-none [&_strong]:font-black [&_b]:font-black [&_strong]:text-[#171717] [&_b]:text-[#171717] [&_h2]:text-base [&_h2]:font-black [&_h2]:text-[#98702B] [&_h3]:text-sm [&_h3]:font-black [&_h3]:text-[#98702B] [&_p]:my-2 [&_p:first-child]:mt-0 [&_p:last-child]:mb-0">
+                    {description ? (
+                      hasHtml ? (
+                        <div dangerouslySetInnerHTML={{ __html: description }} />
+                      ) : (
+                        description.split(/\n\s*\n/).map((para, idx) => (
+                          <p key={idx} className="my-1.5 last:mb-0 first:mt-0">
+                            {para.trim()}
+                          </p>
+                        ))
+                      )
+                    ) : (
+                      <p className="text-neutral-500 italic">
+                        {t('لا يوجد وصف إضافي متوفر حالياً.', 'No additional description available.')}
                       </p>
-                    ))
-                  ) : (
-                    <p className="text-neutral-500 italic">
-                      {t('لا يوجد وصف إضافي متوفر حالياً.', 'No additional description available.')}
-                    </p>
-                  )}
+                    )}
+                  </div>
+                </div>
+
+                <div className="p-3 rounded-2xl bg-[#FAF7F2] border border-[#DFC27A]/30 text-center">
+                  <span className="text-[10px] font-black text-[#98702B] block">
+                    {t('توليفة خاصة صُممت لتدوم وتلهم الحواس', 'A bespoke blend created to inspire')}
+                  </span>
                 </div>
               </div>
-
-              <div className="p-3 rounded-2xl bg-[#FAF7F2] border border-[#DFC27A]/30 text-center">
-                <span className="text-[10px] font-black text-[#98702B] block">
-                  {t('توليفة خاصة صُممت لتدوم وتلهم الحواس', 'A bespoke blend created to inspire')}
-                </span>
-              </div>
-            </div>
-          );
+            );
+          };
 
           return (
             <div className="mt-14 sm:mt-20 space-y-6">

@@ -63,6 +63,8 @@ export interface ProductDto {
   slug: string;
   descriptionAr: string;
   descriptionEn: string;
+  shortDescriptionAr?: string | null;
+  shortDescriptionEn?: string | null;
   price: number;
   compareAtPrice?: number | null;
   costPrice?: number | null;

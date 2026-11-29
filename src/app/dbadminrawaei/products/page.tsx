@@ -20,6 +20,7 @@ import {
 import { ProductDto, CategoryDto, FragranceNoteDto } from '@/lib/types';
 import { formatPrice } from '@/lib/utils';
 import MediaUploader from '@/components/admin/MediaUploader';
+import RichTextEditor from '@/components/admin/RichTextEditor';
 import { autoTranslate, autoTranslateBatch } from '@/lib/translate';
 
 interface SizeEntry {
@@ -64,6 +65,8 @@ export default function AdminProductsPage() {
     slug: '',
     descriptionAr: '',
     descriptionEn: '',
+    shortDescriptionAr: '',
+    shortDescriptionEn: '',
     price: '',
     compareAtPrice: '',
     stock: '25',
@@ -122,6 +125,8 @@ export default function AdminProductsPage() {
       slug: '',
       descriptionAr: '',
       descriptionEn: '',
+      shortDescriptionAr: '',
+      shortDescriptionEn: '',
       price: '650',
       compareAtPrice: '850',
       stock: '50',
@@ -157,6 +162,8 @@ export default function AdminProductsPage() {
       slug: p.slug,
       descriptionAr: p.descriptionAr || '',
       descriptionEn: p.descriptionEn || '',
+      shortDescriptionAr: p.shortDescriptionAr || '',
+      shortDescriptionEn: p.shortDescriptionEn || '',
       price: String(p.price),
       compareAtPrice: p.compareAtPrice ? String(p.compareAtPrice) : '',
       stock: String(p.stock),
@@ -373,6 +380,7 @@ export default function AdminProductsPage() {
       // Auto-translate Arabic inputs to English in the background
       let translatedNameEn = formData.nameEn.trim();
       let translatedDescEn = formData.descriptionEn.trim();
+      let translatedShortDescEn = formData.shortDescriptionEn.trim();
       let translatedTopNotes = topNoteNamesEn || formData.topNotes.trim();
       let translatedHeartNotes = heartNoteNamesEn || formData.heartNotes.trim();
       let translatedBaseNotes = baseNoteNamesEn || formData.baseNotes.trim();
@@ -382,6 +390,9 @@ export default function AdminProductsPage() {
           name: formData.nameAr.trim(),
           desc: formData.descriptionAr.trim(),
         };
+        if (formData.shortDescriptionAr.trim() && !formData.shortDescriptionEn.trim()) {
+          textsToTranslate.shortDesc = formData.shortDescriptionAr.trim();
+        }
         if (!topNoteNamesEn && effectiveTopAr) textsToTranslate.top = effectiveTopAr;
         if (!heartNoteNamesEn && effectiveHeartAr) textsToTranslate.heart = effectiveHeartAr;
         if (!baseNoteNamesEn && effectiveBaseAr) textsToTranslate.base = effectiveBaseAr;
@@ -389,6 +400,7 @@ export default function AdminProductsPage() {
         const transRes = await autoTranslateBatch(textsToTranslate);
         if (transRes.name) translatedNameEn = transRes.name;
         if (transRes.desc) translatedDescEn = transRes.desc;
+        if (transRes.shortDesc) translatedShortDescEn = transRes.shortDesc;
         if (transRes.top) translatedTopNotes = transRes.top;
         if (transRes.heart) translatedHeartNotes = transRes.heart;
         if (transRes.base) translatedBaseNotes = transRes.base;
@@ -424,6 +436,8 @@ export default function AdminProductsPage() {
         slug: cleanSlug,
         descriptionAr: formData.descriptionAr,
         descriptionEn: translatedDescEn,
+        shortDescriptionAr: formData.shortDescriptionAr || null,
+        shortDescriptionEn: translatedShortDescEn || formData.shortDescriptionAr || null,
         price: mainPrice,
         compareAtPrice: mainComparePrice,
         stock: totalStock,
@@ -618,16 +632,32 @@ export default function AdminProductsPage() {
                 />
               </div>
 
+              {/* Short Description Field */}
               <div className="space-y-1.5 sm:col-span-2">
-                <label className="text-black font-black text-xs block">الوصف بالعربية ومكونات العطر الفاخرة *</label>
-                <textarea
-                  rows={4}
-                  required
-                  placeholder="عطر فاخر يمزج بين عبق العود المعتّق والنفحات الخشبية والجلدية الساحرة..."
-                  value={formData.descriptionAr}
-                  onChange={(e) => setFormData({ ...formData, descriptionAr: e.target.value })}
-                  className="w-full bg-[#FAF8F5] border border-[#DFC27A]/40 rounded-xl p-3 text-xs text-black font-bold placeholder-[#777777] focus:outline-none focus:border-[#C49A45] focus:bg-white"
+                <RichTextEditor
+                  label="1. الوصف القصير (الموجز - يظهر أعلى زر أضف لحقيبة التسوق)"
+                  placeholder="موجز جذاب لا يتعدى 2 إلى 3 أسطر يُلخص سحر العطر وطابعه الخاص (يمكنك تظليل الكلمات وتغميقها بالضغط على B)..."
+                  value={formData.shortDescriptionAr}
+                  onChange={(val) => setFormData({ ...formData, shortDescriptionAr: val })}
+                  minHeight="110px"
                 />
+                <span className="text-[11px] text-neutral-500 font-bold block pr-1">
+                  💡 هذا الوصف يظهر للعميل في أول الصفحة مباشرة أسفل اختيار الحجم وأعلى زر أضف للسلة. يمكنك تغميق كلمات معينة لتبرز بوضوح.
+                </span>
+              </div>
+
+              {/* Long Detailed Description Field */}
+              <div className="space-y-1.5 sm:col-span-2">
+                <RichTextEditor
+                  label="2. الوصف التفصيلي وقصة العطر الكاملة (يظهر في القسم السفلي بجانب الهرم العطري) *"
+                  placeholder="اكتب قصة العطر، تفاصيل الرائحة، والنفحات الفاخرة مع إمكانية التنسيق، التغميق، وتوسيط العناوين..."
+                  value={formData.descriptionAr}
+                  onChange={(val) => setFormData({ ...formData, descriptionAr: val })}
+                  minHeight="220px"
+                />
+                <span className="text-[11px] text-neutral-500 font-bold block pr-1">
+                  💡 هذا الوصف الكامل يظهر في بطاقة 'عن العطر وتفاصيل الرائحة' مع دعم كامل للتنسيق المتقدم والخط العريض والعناوين.
+                </span>
               </div>
 
               {/* Bottle Sizes and Pricing Section */}
