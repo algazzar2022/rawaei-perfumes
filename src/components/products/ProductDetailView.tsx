@@ -854,12 +854,6 @@ export default function ProductDetailView({ product, relatedProducts }: DetailPr
                 <h2 className="text-2xl sm:text-3xl font-black text-[#171717]">
                   {t('الهرم العطري وتدرج النوتات', 'Olfactory Pyramid & Note Architecture')}
                 </h2>
-                <p className="text-xs sm:text-sm font-bold text-neutral-500 max-w-xl mx-auto">
-                  {t(
-                    'هندسة وتدرج النوتات العطرية على شكل هرم عطري متقن يبدأ بالقمة المنعشة ويتعمق في القلب ويستقر على القاعدة الراسخة',
-                    'An authentic fragrance pyramid unfolding from the fresh apex to the rich heart, anchoring into a timeless base.'
-                  )}
-                </p>
               </div>
 
               {/* Mobile View: Follows the exact same order as desktop */}
