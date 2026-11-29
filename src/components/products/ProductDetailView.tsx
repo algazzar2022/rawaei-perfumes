@@ -121,7 +121,6 @@ export default function ProductDetailView({ product, relatedProducts }: DetailPr
       ? Math.round(((comparePrice - currentPrice) / comparePrice) * 100)
       : null;
   const hasDiscount = Boolean(comparePrice && comparePrice > currentPrice);
-  const savingsAmount = hasDiscount && comparePrice ? comparePrice - currentPrice : 0;
 
   const handleAddToCart = () => {
     addItem(product, selectedSize.sizeMl, quantity, currentPrice);
@@ -416,57 +415,21 @@ export default function ProductDetailView({ product, relatedProducts }: DetailPr
               </div>
             </div>
 
-            {/* Price Block */}
-            <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-amber-50/60 via-white to-white border border-[#C49A45]/30 shadow-xs">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
-                {/* Price Info */}
-                <div className="space-y-1.5">
-                  <div className="flex items-baseline gap-3 flex-wrap">
-                    <span className="text-3xl sm:text-4xl font-black text-[#98702B] tracking-tight">
-                      {formatPrice(currentPrice, language)}
-                    </span>
-                    {hasDiscount && (
-                      <div className="flex items-center gap-2">
-                        <span className="text-sm sm:text-base text-neutral-400 line-through font-bold">
-                          {formatPrice(comparePrice!, language)}
-                        </span>
-                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-black bg-rose-50 text-rose-700 border border-rose-200">
-                          <span>{t('وفر', 'Save')}</span>
-                          <span>{discountPercent}%</span>
-                        </span>
-                      </div>
-                    )}
-                  </div>
-
-                  <div className="flex items-center gap-2 text-[11px] font-medium text-neutral-500 flex-wrap">
-                    <span>{t('السعر شامل ضريبة القيمة المضافة', 'Price includes VAT')}</span>
-                    {hasDiscount && savingsAmount > 0 && (
-                      <>
-                        <span className="hidden sm:inline">•</span>
-                        <span className="inline-flex items-center gap-1 font-bold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200/70">
-                          {t(
-                            `وفرت ${formatPrice(savingsAmount, language)} من السعر الأصلي`,
-                            `You save ${formatPrice(savingsAmount, language)} off retail`
-                          )}
-                        </span>
-                      </>
-                    )}
-                  </div>
-                </div>
-
-                {/* Assurance & Quality Tag (Fills empty space on both desktop & mobile) */}
-                <div className="flex sm:flex-col items-center sm:items-end justify-between sm:justify-center gap-1.5 pt-2 sm:pt-0 border-t sm:border-t-0 border-[#DFC27A]/20">
-                  <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-50/90 border border-[#C49A45]/30 text-[#98702B] text-xs font-black shadow-2xs">
-                    <ShieldCheck className="w-4 h-4 text-[#C49A45]" />
-                    <span>{t('عطر أصلي 100% مضمون', '100% Authentic Guarantee')}</span>
-                  </div>
-                  <span className="text-[10px] font-bold text-neutral-500">
-                    {hasDiscount
-                      ? t('عرض خاص لفترة محدودة', 'Limited time exclusive deal')
-                      : t('توصيل سريع لكافة المناطق', 'Fast delivery nationwide')}
+            {/* Price Display (Clean, borderless typography) */}
+            <div className="flex items-center gap-3.5 flex-wrap pt-0.5">
+              <span className="text-3xl sm:text-4xl font-black text-[#98702B] tracking-tight">
+                {formatPrice(currentPrice, language)}
+              </span>
+              {hasDiscount && (
+                <div className="flex items-center gap-2.5">
+                  <span className="text-base sm:text-lg text-neutral-400 line-through font-semibold">
+                    {formatPrice(comparePrice!, language)}
+                  </span>
+                  <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-black bg-rose-50 text-rose-700 border border-rose-200">
+                    {t(`وفر ${discountPercent}%`, `Save ${discountPercent}%`)}
                   </span>
                 </div>
-              </div>
+              )}
             </div>
 
             {/* Bottle Sizes Selection */}
