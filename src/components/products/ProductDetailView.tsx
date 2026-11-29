@@ -120,6 +120,8 @@ export default function ProductDetailView({ product, relatedProducts }: DetailPr
     comparePrice && comparePrice > currentPrice
       ? Math.round(((comparePrice - currentPrice) / comparePrice) * 100)
       : null;
+  const hasDiscount = Boolean(comparePrice && comparePrice > currentPrice);
+  const savingsAmount = hasDiscount && comparePrice ? comparePrice - currentPrice : 0;
 
   const handleAddToCart = () => {
     addItem(product, selectedSize.sizeMl, quantity, currentPrice);
@@ -415,20 +417,56 @@ export default function ProductDetailView({ product, relatedProducts }: DetailPr
             </div>
 
             {/* Price Block */}
-            <div className="p-5 rounded-2xl bg-white border border-[#C49A45]/25 flex items-center flex-wrap gap-4 shadow-sm">
-              <span className="text-3xl sm:text-4xl font-black text-[#98702B]">
-                {formatPrice(currentPrice, language)}
-              </span>
-              {comparePrice && comparePrice > currentPrice && (
-                <>
-                  <span className="text-base text-neutral-400 line-through">
-                    {formatPrice(comparePrice, language)}
+            <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-amber-50/60 via-white to-white border border-[#C49A45]/30 shadow-xs">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
+                {/* Price Info */}
+                <div className="space-y-1.5">
+                  <div className="flex items-baseline gap-3 flex-wrap">
+                    <span className="text-3xl sm:text-4xl font-black text-[#98702B] tracking-tight">
+                      {formatPrice(currentPrice, language)}
+                    </span>
+                    {hasDiscount && (
+                      <div className="flex items-center gap-2">
+                        <span className="text-sm sm:text-base text-neutral-400 line-through font-bold">
+                          {formatPrice(comparePrice!, language)}
+                        </span>
+                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-black bg-rose-50 text-rose-700 border border-rose-200">
+                          <span>{t('وفر', 'Save')}</span>
+                          <span>{discountPercent}%</span>
+                        </span>
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="flex items-center gap-2 text-[11px] font-medium text-neutral-500 flex-wrap">
+                    <span>{t('السعر شامل ضريبة القيمة المضافة', 'Price includes VAT')}</span>
+                    {hasDiscount && savingsAmount > 0 && (
+                      <>
+                        <span className="hidden sm:inline">•</span>
+                        <span className="inline-flex items-center gap-1 font-bold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200/70">
+                          {t(
+                            `وفرت ${formatPrice(savingsAmount, language)} من السعر الأصلي`,
+                            `You save ${formatPrice(savingsAmount, language)} off retail`
+                          )}
+                        </span>
+                      </>
+                    )}
+                  </div>
+                </div>
+
+                {/* Assurance & Quality Tag (Fills empty space on both desktop & mobile) */}
+                <div className="flex sm:flex-col items-center sm:items-end justify-between sm:justify-center gap-1.5 pt-2 sm:pt-0 border-t sm:border-t-0 border-[#DFC27A]/20">
+                  <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-50/90 border border-[#C49A45]/30 text-[#98702B] text-xs font-black shadow-2xs">
+                    <ShieldCheck className="w-4 h-4 text-[#C49A45]" />
+                    <span>{t('عطر أصلي 100% مضمون', '100% Authentic Guarantee')}</span>
+                  </div>
+                  <span className="text-[10px] font-bold text-neutral-500">
+                    {hasDiscount
+                      ? t('عرض خاص لفترة محدودة', 'Limited time exclusive deal')
+                      : t('توصيل سريع لكافة المناطق', 'Fast delivery nationwide')}
                   </span>
-                  <span className="px-2.5 py-1 rounded-full text-xs font-black bg-red-50 text-red-700 border border-red-200">
-                    {t(`وفر ${discountPercent}%`, `Save ${discountPercent}%`)}
-                  </span>
-                </>
-              )}
+                </div>
+              </div>
             </div>
 
             {/* Bottle Sizes Selection */}
@@ -456,30 +494,22 @@ export default function ProductDetailView({ product, relatedProducts }: DetailPr
               </div>
             )}
 
-            {/* Description (Mobile only when lower section exists, otherwise visible on both) */}
-            <div className={hasLowerSection ? 'block lg:hidden space-y-2.5 pt-1' : 'space-y-2.5 pt-1'}>
-              <div className="flex items-center gap-2">
-                <Sparkles className="w-3.5 h-3.5 text-[#C49A45]" />
-                <h3 className="text-xs sm:text-sm font-black text-[#171717] tracking-wide">
-                  {t('عن العطر وتفاصيل الرائحة:', 'Fragrance Profile & Story:')}
-                </h3>
-              </div>
-              <div className="p-4 sm:p-5 rounded-2xl bg-white border border-[#DFC27A]/35 shadow-xs">
-                <div className="text-xs sm:text-sm text-neutral-800 leading-relaxed sm:leading-loose whitespace-pre-line font-medium space-y-2.5">
-                  {description ? (
-                    description.split(/\n\s*\n/).map((para, idx) => (
-                      <p key={idx} className="my-1.5 last:mb-0 first:mt-0">
-                        {para.trim()}
-                      </p>
-                    ))
-                  ) : (
-                    <p className="text-neutral-500 italic">
-                      {t('لا يوجد وصف إضافي متوفر حالياً.', 'No additional description available.')}
-                    </p>
-                  )}
+            {/* Short Description (Max 3 lines preview between Size and Add to Cart) */}
+            {description && (
+              <div className="space-y-1.5 pt-1">
+                <div className="flex items-center gap-1.5">
+                  <Sparkles className="w-3.5 h-3.5 text-[#C49A45]" />
+                  <span className="text-xs font-bold text-[#171717]">
+                    {t('نبذة موجزة عن العطر:', 'Fragrance Overview:')}
+                  </span>
+                </div>
+                <div className="p-3 sm:p-3.5 rounded-2xl bg-white border border-[#DFC27A]/35 shadow-2xs">
+                  <p className="text-xs sm:text-sm text-neutral-700 leading-relaxed font-medium line-clamp-3">
+                    {description.split(/\n+/).map((p) => p.trim()).filter(Boolean).join(' ')}
+                  </p>
                 </div>
               </div>
-            </div>
+            )}
 
             {/* Quantity & CTA Buttons */}
             <div className="space-y-3 pt-2">
@@ -846,10 +876,11 @@ export default function ProductDetailView({ product, relatedProducts }: DetailPr
                 </p>
               </div>
 
-              {/* Mobile View: Intact single column suite */}
+              {/* Mobile View: Follows the exact same order as desktop */}
               <div className="lg:hidden space-y-6">
-                {renderSillageCard()}
+                {renderDescriptionCard()}
                 {renderPyramidCard()}
+                {renderSillageCard()}
                 {renderRitualsCard()}
               </div>
 
