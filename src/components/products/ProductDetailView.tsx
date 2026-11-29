@@ -139,27 +139,23 @@ export default function ProductDetailView({ product, relatedProducts }: DetailPr
     <div className="min-h-screen py-6 sm:py-12 bg-[#F8F5EF]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Breadcrumb */}
-        <nav className="flex items-center gap-2 text-[11px] sm:text-xs text-neutral-500 mb-4 sm:mb-8 overflow-x-auto whitespace-nowrap">
-          <Link href="/" className="hover:text-[#98702B] transition-colors">
+        <nav className="flex items-center gap-1.5 sm:gap-2 text-[11px] sm:text-xs text-neutral-500 mb-4 sm:mb-8 w-full max-w-full overflow-hidden">
+          <Link href="/" className="hover:text-[#98702B] transition-colors shrink-0">
             {t('الرئيسية', 'Home')}
           </Link>
-          <span>/</span>
-          <Link href="/perfumes" className="hover:text-[#98702B] transition-colors">
-            {t('العطور', 'Perfumes')}
+          <span className="shrink-0 text-neutral-400">/</span>
+          <Link
+            href={product.category ? `/category/${product.category.slug}` : '/perfumes'}
+            className="hover:text-[#98702B] transition-colors shrink-0 font-medium"
+          >
+            {product.category
+              ? (language === 'ar' ? product.category.nameAr : product.category.nameEn)
+              : t('العطور', 'Perfumes')}
           </Link>
-          {product.category && (
-            <>
-              <span>/</span>
-              <Link
-                href={`/category/${product.category.slug}`}
-                className="hover:text-[#98702B] transition-colors"
-              >
-                {language === 'ar' ? product.category.nameAr : product.category.nameEn}
-              </Link>
-            </>
-          )}
-          <span>/</span>
-          <span className="text-[#98702B] font-bold">{title}</span>
+          <span className="shrink-0 text-neutral-400">/</span>
+          <span className="text-[#98702B] font-bold truncate min-w-0" title={title}>
+            {title}
+          </span>
         </nav>
 
         {/* Main Product Layout: 2 Columns */}
@@ -366,7 +362,7 @@ export default function ProductDetailView({ product, relatedProducts }: DetailPr
                 <span className="text-xs text-neutral-500">SKU: {product.sku || 'RW-001'}</span>
               </div>
 
-              <h1 className="text-3xl sm:text-4xl font-black text-[#171717] leading-tight">
+              <h1 className="text-xl sm:text-2xl md:text-3xl lg:text-4xl font-black text-[#171717] leading-snug sm:leading-tight">
                 {title}
               </h1>
 
@@ -434,13 +430,28 @@ export default function ProductDetailView({ product, relatedProducts }: DetailPr
             )}
 
             {/* Description */}
-            <div className="space-y-2">
-              <h3 className="text-sm font-bold text-[#171717]">
-                {t('عن العطر وصفاته:', 'Fragrance Profile:')}
-              </h3>
-              <p className="text-sm text-neutral-700 leading-relaxed">
-                {description}
-              </p>
+            <div className="space-y-2.5 pt-1">
+              <div className="flex items-center gap-2">
+                <Sparkles className="w-3.5 h-3.5 text-[#C49A45]" />
+                <h3 className="text-xs sm:text-sm font-black text-[#171717] tracking-wide">
+                  {t('عن العطر وتفاصيل الرائحة:', 'Fragrance Profile & Story:')}
+                </h3>
+              </div>
+              <div className="p-4 sm:p-5 rounded-2xl bg-white border border-[#DFC27A]/35 shadow-xs">
+                <div className="text-xs sm:text-sm text-neutral-800 leading-relaxed sm:leading-loose whitespace-pre-line font-medium space-y-2.5">
+                  {description ? (
+                    description.split(/\n\s*\n/).map((para, idx) => (
+                      <p key={idx} className="my-1.5 last:mb-0 first:mt-0">
+                        {para.trim()}
+                      </p>
+                    ))
+                  ) : (
+                    <p className="text-neutral-500 italic">
+                      {t('لا يوجد وصف إضافي متوفر حالياً.', 'No additional description available.')}
+                    </p>
+                  )}
+                </div>
+              </div>
             </div>
 
             {/* Quantity & CTA Buttons */}
