@@ -17,6 +17,8 @@ import {
   Wand2,
   BadgeCheck,
   Link2,
+  Image as ImageIcon,
+  RotateCcw,
 } from 'lucide-react';
 import MediaUploader from '@/components/admin/MediaUploader';
 import PlatformIcon from '@/components/bio/PlatformIcon';
@@ -55,6 +57,7 @@ export default function AdminBioProfilePage() {
   // Quick Add Link state
   const [selectedQuickPlatform, setSelectedQuickPlatform] = useState<SocialPlatformKey | 'auto'>('auto');
   const [newLinkInput, setNewLinkInput] = useState('');
+  const [openIconEditorId, setOpenIconEditorId] = useState<string | null>(null);
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
@@ -123,6 +126,34 @@ export default function AdminBioProfilePage() {
     setNewLinkInput('');
     setSelectedQuickPlatform('auto');
     showToast('success', `تمت إضافة (${PLATFORM_META[detected.platform].labelAr}) تلقائياً!`);
+  };
+
+  const handleAddManualLink = () => {
+    const platform: SocialPlatformKey =
+      selectedQuickPlatform === 'auto' ? 'website' : selectedQuickPlatform;
+    const meta = PLATFORM_META[platform];
+    const id = `link-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+
+    const newEntry: BioSocialLink = {
+      id,
+      platform,
+      customIcon: '',
+      url: newLinkInput.trim() || 'https://',
+      username: '',
+      titleAr: meta.defaultTitleAr,
+      titleEn: meta.defaultTitleEn,
+      isActive: true,
+      isFeatured: false,
+      sortOrder: profile.links.length,
+    };
+
+    setProfile((prev) => ({
+      ...prev,
+      links: [...prev.links, newEntry],
+    }));
+    setNewLinkInput('');
+    setOpenIconEditorId(id);
+    showToast('success', 'تم إضافة زر جديد — يمكنك الآن اختيار أو رفع الأيقونة وتعديل النص والرابط.');
   };
 
   const handleUpdateLink = (id: string, patch: Partial<BioSocialLink>) => {
@@ -543,10 +574,18 @@ export default function AdminBioProfilePage() {
           <button
             type="button"
             onClick={handleAddLink}
-            className="gold-button px-6 py-3 rounded-xl text-xs font-black flex items-center justify-center gap-2 shrink-0 cursor-pointer"
+            className="gold-button px-5 py-3 rounded-xl text-xs font-black flex items-center justify-center gap-2 shrink-0 cursor-pointer"
           >
             <Plus className="w-4 h-4" />
             <span>إضافة للقائمة</span>
+          </button>
+          <button
+            type="button"
+            onClick={handleAddManualLink}
+            className="px-4 py-3 rounded-xl bg-white border border-[#C49A45]/60 hover:bg-[#FAF6EE] text-[#98702B] text-xs font-black flex items-center justify-center gap-1.5 shrink-0 cursor-pointer transition-all"
+          >
+            <ImageIcon className="w-4 h-4" />
+            <span>إضافة زر يدوي</span>
           </button>
         </div>
 
@@ -606,27 +645,39 @@ export default function AdminBioProfilePage() {
                 >
                   {/* Top Bar of Link Row */}
                   <div className="flex items-center justify-between gap-3 flex-wrap">
-                    <div className="flex items-center gap-3">
-                      <div
-                        className={`w-10 h-10 rounded-xl bg-gradient-to-br ${meta.gradientClass} flex items-center justify-center shadow-xs shrink-0 ${
-                          link.platform === 'snapchat' ? 'text-black' : 'text-white'
-                        }`}
+                    <div className="flex items-center gap-3 flex-wrap">
+                      <button
+                        type="button"
+                        onClick={() => setOpenIconEditorId(openIconEditorId === link.id ? null : link.id)}
+                        title="اضغط لتغيير أو رفع أيقونة مخصصة"
+                        className="relative group cursor-pointer shrink-0"
                       >
-                        <PlatformIcon platform={link.platform} className="w-5 h-5" />
-                      </div>
-                      <div>
+                        {link.customIcon ? (
+                          <div className="w-11 h-11 rounded-xl overflow-hidden border-2 border-[#C49A45] shadow-xs bg-white">
+                            <img src={link.customIcon} alt={link.titleAr} className="w-full h-full object-cover" />
+                          </div>
+                        ) : (
+                          <div
+                            className={`w-11 h-11 rounded-xl bg-gradient-to-br ${meta.gradientClass} flex items-center justify-center shadow-xs ${
+                              link.platform === 'snapchat' ? 'text-black' : 'text-white'
+                            }`}
+                          >
+                            <PlatformIcon platform={link.platform} className="w-5 h-5" />
+                          </div>
+                        )}
+                      </button>
+
+                      <div className="flex items-center gap-2 flex-wrap">
                         <select
                           value={link.platform}
                           onChange={(e) => {
                             const nextPlatform = e.target.value as SocialPlatformKey;
-                            const nextMeta = PLATFORM_META[nextPlatform];
                             handleUpdateLink(link.id, {
                               platform: nextPlatform,
-                              titleAr: nextMeta.defaultTitleAr,
-                              titleEn: nextMeta.defaultTitleEn,
+                              customIcon: '',
                             });
                           }}
-                          className="bg-white border border-[#DFC27A]/50 rounded-lg px-2.5 py-1 text-xs font-black text-black focus:outline-none focus:border-[#C49A45]"
+                          className="bg-white border border-[#DFC27A]/50 rounded-lg px-2.5 py-1.5 text-xs font-black text-black focus:outline-none focus:border-[#C49A45]"
                         >
                           {Object.values(PLATFORM_META).map((m) => (
                             <option key={m.key} value={m.key}>
@@ -634,6 +685,19 @@ export default function AdminBioProfilePage() {
                             </option>
                           ))}
                         </select>
+
+                        <button
+                          type="button"
+                          onClick={() => setOpenIconEditorId(openIconEditorId === link.id ? null : link.id)}
+                          className={`px-3 py-1.5 rounded-lg text-[11px] font-black border flex items-center gap-1.5 transition-all cursor-pointer ${
+                            openIconEditorId === link.id
+                              ? 'bg-[#171717] text-[#DFC27A] border-[#171717]'
+                              : 'bg-white text-[#98702B] border-[#C49A45]/50 hover:bg-amber-50'
+                          }`}
+                        >
+                          <ImageIcon className="w-3.5 h-3.5" />
+                          <span>{openIconEditorId === link.id ? 'إغلاق محرر الأيقونة' : 'تعديل / رفع الأيقونة'}</span>
+                        </button>
                       </div>
                     </div>
 
@@ -693,8 +757,79 @@ export default function AdminBioProfilePage() {
                     </div>
                   </div>
 
+                  {/* Expandable Manual Icon Editor (Upload Custom Icon OR Pick Built-in Icon) */}
+                  {openIconEditorId === link.id && (
+                    <div className="p-4 rounded-2xl bg-white border border-[#C49A45]/45 space-y-4">
+                      <div className="flex items-center justify-between gap-2 flex-wrap">
+                        <span className="text-xs font-black text-black flex items-center gap-1.5">
+                          <ImageIcon className="w-4 h-4 text-[#C49A45]" />
+                          <span>تخصيص أيقونة هذا الزر (رفع صورة مخصصة أو اختيار أيقونة جاهزة):</span>
+                        </span>
+                        {link.customIcon && (
+                          <button
+                            type="button"
+                            onClick={() => handleUpdateLink(link.id, { customIcon: '' })}
+                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 text-[11px] font-black hover:bg-rose-100 cursor-pointer"
+                          >
+                            <RotateCcw className="w-3 h-3" />
+                            <span>إزالة الصورة والعودة للأيقونة الافتراضية</span>
+                          </button>
+                        )}
+                      </div>
+
+                      {/* Custom Image Uploader */}
+                      <MediaUploader
+                        label="رفع أيقونة مخصصة من جهازك (PNG / SVG / JPG) أو لصق رابط صورة"
+                        value={link.customIcon || ''}
+                        onChange={(url) => handleUpdateLink(link.id, { customIcon: url })}
+                        acceptType="image"
+                        folder="bio-icons"
+                        placeholder="https://... أو اضغط رفع صورة"
+                      />
+
+                      {/* Built-in Icons Visual Picker */}
+                      <div className="space-y-2">
+                        <span className="text-[11px] font-black text-neutral-600 block">
+                          أو اختر أيقونة جاهزة بضغطة واحدة (بدون تغيير النص):
+                        </span>
+                        <div className="flex flex-wrap gap-2">
+                          {Object.values(PLATFORM_META).map((m) => {
+                            const isSelected = !link.customIcon && link.platform === m.key;
+                            return (
+                              <button
+                                key={m.key}
+                                type="button"
+                                onClick={() =>
+                                  handleUpdateLink(link.id, {
+                                    platform: m.key,
+                                    customIcon: '',
+                                  })
+                                }
+                                title={m.labelAr}
+                                className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-[11px] font-bold transition-all cursor-pointer ${
+                                  isSelected
+                                    ? 'bg-[#171717] text-[#DFC27A] border-[#C49A45] shadow-sm'
+                                    : 'bg-[#FAF8F5] text-neutral-700 border-[#DFC27A]/35 hover:border-[#C49A45]'
+                                }`}
+                              >
+                                <span
+                                  className={`w-6 h-6 rounded-lg bg-gradient-to-br ${m.gradientClass} flex items-center justify-center ${
+                                    m.key === 'snapchat' ? 'text-black' : 'text-white'
+                                  }`}
+                                >
+                                  <PlatformIcon platform={m.key} className="w-3.5 h-3.5" />
+                                </span>
+                                <span>{m.labelAr}</span>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
                   {/* Editable Fields Grid */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div className="space-y-1">
                       <label className="text-[10px] font-black text-neutral-500 block">الرابط / الرقم</label>
                       <input
@@ -707,18 +842,7 @@ export default function AdminBioProfilePage() {
                     </div>
 
                     <div className="space-y-1">
-                      <label className="text-[10px] font-black text-neutral-500 block">اسم المستخدم الظاهر</label>
-                      <input
-                        type="text"
-                        dir="ltr"
-                        value={link.username}
-                        onChange={(e) => handleUpdateLink(link.id, { username: e.target.value })}
-                        className="w-full bg-white border border-[#DFC27A]/40 rounded-xl px-3 py-2 text-xs font-bold text-[#98702B] focus:outline-none focus:border-[#C49A45]"
-                      />
-                    </div>
-
-                    <div className="space-y-1">
-                      <label className="text-[10px] font-black text-neutral-500 block">الجملة بالعربية</label>
+                      <label className="text-[10px] font-black text-neutral-500 block">الجملة بالعربية (الظاهرة في الزر)</label>
                       <input
                         type="text"
                         value={link.titleAr}

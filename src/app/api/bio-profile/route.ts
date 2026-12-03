@@ -60,6 +60,7 @@ export async function PUT(request: Request) {
         ? body.links.map((item: any, idx: number) => ({
             id: String(item.id || `link-${Date.now()}-${idx}`),
             platform: item.platform || 'website',
+            customIcon: typeof item.customIcon === 'string' ? item.customIcon.trim() : '',
             url: String(item.url || '').trim(),
             username: String(item.username || '').trim(),
             titleAr: String(item.titleAr || '').trim(),

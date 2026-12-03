@@ -286,14 +286,24 @@ export default function BioProfileView({ profile }: BioProfileViewProps) {
                     {/* Metallic Light Sweep on Hover */}
                     <div className="pointer-events-none absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-1000 bg-gradient-to-r from-transparent via-[#DFC27A]/12 to-transparent" />
 
-                    {/* Official Platform Logo Medallion */}
-                    <div
-                      className={`relative shrink-0 w-12 h-12 rounded-2xl bg-gradient-to-br ${meta.gradientClass} flex items-center justify-center shadow-lg transition-transform duration-300 group-hover:scale-105 ${
-                        isSnapchat ? 'text-black' : 'text-white'
-                      }`}
-                    >
-                      <PlatformIcon platform={link.platform} className="w-6 h-6" />
-                    </div>
+                    {/* Official Platform Logo or Custom Uploaded Icon */}
+                    {link.customIcon ? (
+                      <div className="relative shrink-0 w-12 h-12 rounded-2xl overflow-hidden bg-white/10 border border-[#C49A45]/35 shadow-lg transition-transform duration-300 group-hover:scale-105 flex items-center justify-center">
+                        <img
+                          src={link.customIcon}
+                          alt={title}
+                          className="w-full h-full object-cover"
+                        />
+                      </div>
+                    ) : (
+                      <div
+                        className={`relative shrink-0 w-12 h-12 rounded-2xl bg-gradient-to-br ${meta.gradientClass} flex items-center justify-center shadow-lg transition-transform duration-300 group-hover:scale-105 ${
+                          isSnapchat ? 'text-black' : 'text-white'
+                        }`}
+                      >
+                        <PlatformIcon platform={link.platform} className="w-6 h-6" />
+                      </div>
+                    )}
 
                     {/* Text Content: Clean CTA Title Only */}
                     <div className="min-w-0 flex-1">

@@ -19,6 +19,7 @@ export type BioThemeKey = 'obsidian-gold' | 'ivory-gold';
 export interface BioSocialLink {
   id: string;
   platform: SocialPlatformKey;
+  customIcon?: string;
   url: string;
   username: string;
   titleAr: string;
