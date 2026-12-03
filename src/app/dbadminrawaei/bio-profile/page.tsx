@@ -653,8 +653,8 @@ export default function AdminBioProfilePage() {
                         className="relative group cursor-pointer shrink-0"
                       >
                         {link.customIcon ? (
-                          <div className="w-11 h-11 rounded-xl overflow-hidden border-2 border-[#C49A45] shadow-xs bg-white">
-                            <img src={link.customIcon} alt={link.titleAr} className="w-full h-full object-cover" />
+                          <div className="w-11 h-11 flex items-center justify-center">
+                            <img src={link.customIcon} alt={link.titleAr} className="w-full h-full object-contain rounded-xl" />
                           </div>
                         ) : (
                           <div
