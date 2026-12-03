@@ -223,27 +223,53 @@ export default function BioProfileView({ profile }: BioProfileViewProps) {
               </p>
             )}
 
-            {/* Quick Action Pill Row (WhatsApp + Direct Sales Call if configured) */}
+            {/* Quick VIP Concierge Action Buttons (WhatsApp + Direct Sales Call) */}
             {(phoneLink || whatsappLink) && (
-              <div className="mt-5 flex items-center justify-center gap-2.5 flex-wrap">
+              <div
+                className={`mt-5 grid gap-3 ${
+                  phoneLink && whatsappLink ? 'grid-cols-2' : 'grid-cols-1 max-w-xs mx-auto'
+                }`}
+              >
                 {whatsappLink && (
                   <a
                     href={normalizeHref(whatsappLink)}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-gradient-to-r from-[#25D366] to-[#128C7E] text-white text-xs font-black shadow-lg shadow-[#25D366]/20 hover:scale-[1.03] active:scale-[0.98] transition-transform"
+                    className="group relative flex items-center justify-center gap-2.5 px-3.5 py-3 rounded-2xl overflow-hidden bg-gradient-to-br from-[#1FA855] via-[#178A47] to-[#0E6432] text-white shadow-[0_8px_24px_rgba(31,168,85,0.28)] ring-1 ring-inset ring-white/25 hover:-translate-y-0.5 hover:shadow-[0_12px_28px_rgba(31,168,85,0.38)] active:scale-[0.98] transition-all duration-300"
                   >
-                    <PlatformIcon platform="whatsapp" className="w-4 h-4" />
-                    <span>{isAr ? 'واتساب سريع' : 'Quick WhatsApp'}</span>
+                    <div className="pointer-events-none absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 bg-gradient-to-r from-transparent via-white/20 to-transparent" />
+                    <div className="relative w-8 h-8 rounded-xl bg-white/15 backdrop-blur-xs flex items-center justify-center shrink-0 ring-1 ring-white/20">
+                      <PlatformIcon platform="whatsapp" className="w-4 h-4 text-white" />
+                      <span className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-emerald-300 ring-2 ring-[#178A47] animate-pulse" />
+                    </div>
+                    <div className="text-start leading-tight min-w-0">
+                      <span className="block text-xs sm:text-[13px] font-black tracking-tight truncate">
+                        {isAr ? 'واتساب سريع' : 'WhatsApp'}
+                      </span>
+                      <span className="block text-[10px] font-semibold text-white/80 truncate">
+                        {isAr ? 'رد فوري ومباشر' : 'Instant Reply'}
+                      </span>
+                    </div>
                   </a>
                 )}
+
                 {phoneLink && (
                   <a
                     href={normalizeHref(phoneLink)}
-                    className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-gradient-to-r from-[#DFC27A] via-[#C49A45] to-[#98702B] text-black text-xs font-black shadow-lg shadow-[#C49A45]/25 hover:scale-[1.03] active:scale-[0.98] transition-transform"
+                    className="group relative flex items-center justify-center gap-2.5 px-3.5 py-3 rounded-2xl overflow-hidden bg-gradient-to-br from-[#EAD18E] via-[#C49A45] to-[#9A7127] text-[#14110C] shadow-[0_8px_24px_rgba(196,154,69,0.32)] ring-1 ring-inset ring-white/40 hover:-translate-y-0.5 hover:shadow-[0_12px_28px_rgba(196,154,69,0.45)] active:scale-[0.98] transition-all duration-300"
                   >
-                    <PhoneCall className="w-4 h-4" />
-                    <span>{isAr ? 'اتصال بالمبيعات' : 'Call Sales'}</span>
+                    <div className="pointer-events-none absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 bg-gradient-to-r from-transparent via-white/30 to-transparent" />
+                    <div className="w-8 h-8 rounded-xl bg-black/12 flex items-center justify-center shrink-0 ring-1 ring-black/10">
+                      <PhoneCall className="w-4 h-4 text-[#14110C]" />
+                    </div>
+                    <div className="text-start leading-tight min-w-0">
+                      <span className="block text-xs sm:text-[13px] font-black tracking-tight truncate">
+                        {isAr ? 'اتصال بالمبيعات' : 'Call Sales'}
+                      </span>
+                      <span className="block text-[10px] font-bold text-[#14110C]/75 truncate">
+                        {isAr ? 'خدمة العملاء' : 'Direct Support'}
+                      </span>
+                    </div>
                   </a>
                 )}
               </div>
