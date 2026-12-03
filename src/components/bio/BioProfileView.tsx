@@ -286,18 +286,18 @@ export default function BioProfileView({ profile }: BioProfileViewProps) {
                     {/* Metallic Light Sweep on Hover */}
                     <div className="pointer-events-none absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-1000 bg-gradient-to-r from-transparent via-[#DFC27A]/12 to-transparent" />
 
-                    {/* Official Platform Logo or Custom Uploaded Icon */}
+                    {/* Official Platform Logo or Custom Uploaded Icon (Strict Unified 48x48 Dimensions) */}
                     {link.customIcon ? (
-                      <div className="relative shrink-0 w-12 h-12 flex items-center justify-center transition-transform duration-300 group-hover:scale-105">
+                      <div className="relative shrink-0 w-12 h-12 min-w-[48px] min-h-[48px] max-w-[48px] max-h-[48px] rounded-xl overflow-hidden transition-transform duration-300 group-hover:scale-105 shadow-sm">
                         <img
                           src={link.customIcon}
                           alt={title}
-                          className="w-full h-full object-contain rounded-xl drop-shadow-sm"
+                          className="w-full h-full object-cover object-center block"
                         />
                       </div>
                     ) : (
                       <div
-                        className={`relative shrink-0 w-12 h-12 rounded-2xl bg-gradient-to-br ${meta.gradientClass} flex items-center justify-center shadow-lg transition-transform duration-300 group-hover:scale-105 ${
+                        className={`relative shrink-0 w-12 h-12 min-w-[48px] min-h-[48px] max-w-[48px] max-h-[48px] rounded-xl bg-gradient-to-br ${meta.gradientClass} flex items-center justify-center shadow-sm transition-transform duration-300 group-hover:scale-105 ${
                           isSnapchat ? 'text-black' : 'text-white'
                         }`}
                       >
