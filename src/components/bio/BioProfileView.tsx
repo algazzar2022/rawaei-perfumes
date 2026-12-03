@@ -295,43 +295,15 @@ export default function BioProfileView({ profile }: BioProfileViewProps) {
                       <PlatformIcon platform={link.platform} className="w-6 h-6" />
                     </div>
 
-                    {/* Text Content: CTA Title + Extracted Username */}
-                    <div className="min-w-0 flex-1 space-y-0.5">
-                      <div className="flex items-center gap-2">
-                        <h2
-                          className={`text-sm sm:text-[15px] font-black leading-snug truncate ${
-                            isDark ? 'text-[#FAF6EE]' : 'text-[#171717]'
-                          }`}
-                        >
-                          {title}
-                        </h2>
-                        {link.isFeatured && (
-                          <span className="shrink-0 inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full text-[9px] font-black bg-[#C49A45] text-black">
-                            <Sparkles className="w-2.5 h-2.5" />
-                            <span>{isAr ? 'مميز' : 'Featured'}</span>
-                          </span>
-                        )}
-                      </div>
-
-                      <div className="flex items-center gap-2 text-xs">
-                        <span
-                          className={`font-bold truncate ${
-                            isDark ? 'text-[#DFC27A]/90' : 'text-[#98702B]'
-                          }`}
-                          dir="ltr"
-                        >
-                          {link.username || meta.labelEn}
-                        </span>
-                        <span
-                          className={`text-[10px] font-semibold px-1.5 py-0.2 rounded-md ${
-                            isDark
-                              ? 'bg-white/5 text-neutral-400'
-                              : 'bg-neutral-100 text-neutral-500'
-                          }`}
-                        >
-                          {isAr ? meta.labelAr : meta.labelEn}
-                        </span>
-                      </div>
+                    {/* Text Content: Clean CTA Title Only */}
+                    <div className="min-w-0 flex-1">
+                      <h2
+                        className={`text-sm sm:text-[15px] font-black leading-snug truncate ${
+                          isDark ? 'text-[#FAF6EE]' : 'text-[#171717]'
+                        }`}
+                      >
+                        {title}
+                      </h2>
                     </div>
 
                     {/* Interactive Arrow Indicator */}
