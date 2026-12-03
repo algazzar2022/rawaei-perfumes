@@ -28,6 +28,7 @@ import {
   Video,
   Droplets,
   Shield,
+  Link2,
 } from 'lucide-react';
 
 const MANAGER_ALLOWED_HREFS = [
@@ -41,6 +42,7 @@ const MANAGER_ALLOWED_HREFS = [
   '/dbadminrawaei/customers',
   '/dbadminrawaei/inventory',
   '/dbadminrawaei/coupons',
+  '/dbadminrawaei/bio-profile',
 ];
 
 const isRouteAllowed = (path: string, role?: string): boolean => {
@@ -65,6 +67,7 @@ const NAV_ITEMS = [
   { label: 'إدارة المخزون (Inventory)', href: '/dbadminrawaei/inventory', icon: Archive },
   { label: 'الكوبونات والخصومات (Coupons)', href: '/dbadminrawaei/coupons', icon: TicketPercent },
   { label: 'صفحات الموقع (CMS Pages)', href: '/dbadminrawaei/pages', icon: FileText },
+  { label: 'صفحة البروفايل والروابط (Bio)', href: '/dbadminrawaei/bio-profile', icon: Link2 },
   { label: 'إعدادات SEO والأرشفة', href: '/dbadminrawaei/seo', icon: Search },
   { label: 'وسائل الشحن والدفع', href: '/dbadminrawaei/shipping-payment', icon: Truck },
   { label: 'المستخدمين والصلاحيات', href: '/dbadminrawaei/users', icon: UserCheck },

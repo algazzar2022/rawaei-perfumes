@@ -9,6 +9,11 @@ import CartDrawer from '@/components/cart/CartDrawer';
 export default function StoreLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const isAdminRoute = pathname?.startsWith('/dbadminrawaei');
+  const isStandaloneBioRoute = pathname === '/links' || pathname?.startsWith('/links/');
+
+  if (isStandaloneBioRoute) {
+    return <>{children}</>;
+  }
 
   if (isAdminRoute) {
     // Admin routes render with their dedicated luxury dark gold admin layout
