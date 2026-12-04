@@ -1,16 +1,40 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { v2 as cloudinary } from 'cloudinary';
 
-// Configure Cloudinary from environment variables (trim to guard against accidental spaces in Vercel env vars)
-const cloudName = (process.env.CLOUDINARY_CLOUD_NAME || process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME || '').trim();
-const apiKey = (process.env.CLOUDINARY_API_KEY || '').trim();
-const apiSecret = (process.env.CLOUDINARY_API_SECRET || '').trim();
+// Parse Cloudinary credentials from either single CLOUDINARY_URL or 3 separate env vars
+function getCloudinaryCredentials() {
+  const rawUrl = (process.env.CLOUDINARY_URL || '').trim();
+  if (rawUrl) {
+    try {
+      // Format: cloudinary://<api_key>:<api_secret>@<cloud_name>
+      const cleaned = rawUrl.replace(/^CLOUDINARY_URL=/i, '').trim();
+      const match = cleaned.match(/^cloudinary:\/\/([^:]+):([^@]+)@(.+)$/i);
+      if (match) {
+        return {
+          apiKey: match[1].trim(),
+          apiSecret: match[2].trim(),
+          cloudName: match[3].trim(),
+        };
+      }
+    } catch {}
+  }
 
-if (cloudName && apiKey && apiSecret) {
+  const cloudName = (process.env.CLOUDINARY_CLOUD_NAME || process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME || '').trim();
+  const apiKey = (process.env.CLOUDINARY_API_KEY || '').trim();
+  const apiSecret = (process.env.CLOUDINARY_API_SECRET || '').trim();
+
+  if (cloudName && apiKey && apiSecret) {
+    return { cloudName, apiKey, apiSecret };
+  }
+  return null;
+}
+
+const creds = getCloudinaryCredentials();
+if (creds) {
   cloudinary.config({
-    cloud_name: cloudName,
-    api_key: apiKey,
-    api_secret: apiSecret,
+    cloud_name: creds.cloudName,
+    api_key: creds.apiKey,
+    api_secret: creds.apiSecret,
     secure: true,
   });
 }
@@ -46,7 +70,7 @@ export async function POST(req: NextRequest) {
     const buffer = Buffer.from(await file.arrayBuffer());
 
     // 1. If Cloudinary credentials exist, upload to Cloudinary into dedicated folder 'rawaei-perfumes'
-    if (cloudName && apiKey && apiSecret) {
+    if (creds) {
       const folderPath = `rawaei-perfumes/${subFolder}`;
 
       const uploadResult = await new Promise<any>((resolve, reject) => {
