@@ -4,7 +4,7 @@ import prisma from '@/lib/prisma';
 import { DEFAULT_BIO_PROFILE, BioProfileConfig } from '@/lib/bio-profile';
 import BioProfileView from '@/components/bio/BioProfileView';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 300;
 
 async function getBioProfile(): Promise<BioProfileConfig> {
   try {

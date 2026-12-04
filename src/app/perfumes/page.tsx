@@ -2,7 +2,7 @@ import React from 'react';
 import prisma from '@/lib/prisma';
 import ProductCatalogView from '@/components/products/ProductCatalogView';
 
-export const revalidate = 0;
+export const revalidate = 300;
 
 export default async function AllPerfumesPage() {
   const products = await prisma.product.findMany({

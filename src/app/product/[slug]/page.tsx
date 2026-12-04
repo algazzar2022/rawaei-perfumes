@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation';
 import prisma from '@/lib/prisma';
 import ProductDetailView from '@/components/products/ProductDetailView';
 
-export const revalidate = 0;
+export const revalidate = 300;
 
 export default async function ProductPage({
   params,

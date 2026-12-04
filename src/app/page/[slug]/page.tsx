@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation';
 import prisma from '@/lib/prisma';
 import CMSPageView from './CMSPageView';
 
-export const revalidate = 0;
+export const revalidate = 300;
 
 export default async function CMSPage({
   params,

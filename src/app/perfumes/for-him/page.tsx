@@ -3,7 +3,7 @@ import prisma from '@/lib/prisma';
 import ProductCatalogView from '@/components/products/ProductCatalogView';
 import { getGenderSection } from '@/lib/genderSections';
 
-export const revalidate = 0;
+export const revalidate = 300;
 
 export default async function ForHimPage() {
   const [products, section] = await Promise.all([

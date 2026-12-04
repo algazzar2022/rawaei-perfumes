@@ -9,6 +9,7 @@ export async function GET(request: Request) {
   try {
     const { searchParams } = new URL(request.url);
     const group = searchParams.get('group');
+    const isPublic = searchParams.get('public') === '1';
 
     const where: any = {};
     if (group) where.group = group;
@@ -19,7 +20,16 @@ export async function GET(request: Request) {
       return acc;
     }, {});
 
-    return NextResponse.json({ settings: settingsMap, raw: settings });
+    return NextResponse.json(
+      { settings: settingsMap, raw: isPublic ? undefined : settings },
+      isPublic
+        ? {
+            headers: {
+              'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=600',
+            },
+          }
+        : undefined
+    );
   } catch (error) {
     console.error('Settings fetch error:', error);
     return NextResponse.json({ error: 'حدث خطأ أثناء جلب الإعدادات' }, { status: 500 });

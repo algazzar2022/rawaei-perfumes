@@ -8,9 +8,8 @@ import PromotionalBanners from '@/components/home/PromotionalBanners';
 import VideoReviewsSection from '@/components/home/VideoReviewsSection';
 import { parseGenderSections } from '@/lib/genderSections';
 
-// Dynamic rendering to ensure all newly added videos, banners and products appear instantly
-export const dynamic = 'force-dynamic';
-export const revalidate = 0;
+// ISR caching (5 minutes) + instant on-demand revalidation from admin dashboard to minimize Vercel Origin Transfer
+export const revalidate = 300;
 
 export default async function HomePage() {
   // Execute ALL homepage queries concurrently in a single parallel roundtrip

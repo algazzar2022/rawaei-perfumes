@@ -55,7 +55,7 @@ export default function Footer() {
     let active = true;
     async function loadSettings() {
       try {
-        const res = await fetch('/api/admin/settings', { cache: 'no-store' });
+        const res = await fetch('/api/admin/settings?public=1');
         if (!res.ok) return;
         const data = await res.json();
         if (active && data.settings) {
