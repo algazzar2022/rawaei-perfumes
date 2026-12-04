@@ -377,16 +377,27 @@ export default function BioProfileView({ profile }: BioProfileViewProps) {
           </div>
         </div>
 
-        {/* Subtle Standalone Brand Emblem (NOT the site footer) */}
+        {/* Developer Credit */}
         <div className="mt-6 text-center">
-          <span
-            className={`inline-flex items-center gap-1.5 text-[11px] font-bold tracking-widest uppercase ${
-              isDark ? 'text-[#DFC27A]/55' : 'text-[#98702B]/70'
+          <p
+            className={`inline-flex items-center justify-center gap-1.5 text-[11px] font-bold ${
+              isDark ? 'text-neutral-400' : 'text-neutral-600'
             }`}
           >
-            <Sparkles className="w-3 h-3 text-[#C49A45]" />
-            <span>{profile.nameEn || 'RAWAEI PERFUMES'}</span>
-          </span>
+            <span>{isAr ? 'تم التطوير بواسطة' : 'Developed by'}</span>
+            <a
+              href="https://www.facebook.com/algazzar2015"
+              target="_blank"
+              rel="noopener noreferrer"
+              className={`font-black tracking-wide transition-colors hover:underline ${
+                isDark
+                  ? 'text-[#DFC27A] hover:text-[#F5DF9D]'
+                  : 'text-[#98702B] hover:text-[#7A571A]'
+              }`}
+            >
+              MOHAMED ALGAZZAR
+            </a>
+          </p>
         </div>
       </main>
     </div>
