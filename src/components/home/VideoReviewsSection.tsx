@@ -94,11 +94,12 @@ export default function VideoReviewsSection({ initialReviews = [] }: VideoReview
     }
   }, [initialReviews]);
 
-  // Always fetch latest reviews from database on mount so any newly added video appears immediately
+  // Only fetch from API if server didn't provide initialReviews (avoids bypassing ISR cache)
   useEffect(() => {
+    if (initialReviews && initialReviews.length > 0) return;
     async function loadReviews() {
       try {
-        const res = await fetch('/api/video-reviews', { cache: 'no-store' });
+        const res = await fetch('/api/video-reviews');
         const data = await res.json();
         if (data.reviews && Array.isArray(data.reviews) && data.reviews.length > 0) {
           setReviews(data.reviews);
@@ -108,7 +109,7 @@ export default function VideoReviewsSection({ initialReviews = [] }: VideoReview
       }
     }
     loadReviews();
-  }, []);
+  }, [initialReviews]);
 
   // Stop video and reset to start point (currentTime = 0)
   const stopAndReset = useCallback(() => {

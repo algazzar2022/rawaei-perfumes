@@ -151,7 +151,7 @@ export default function CheckoutPage() {
     async function loadCheckoutData() {
       try {
         const [payRes, shipRes] = await Promise.all([
-          fetch('/api/admin/settings?group=payment'),
+          fetch('/api/admin/settings?group=payment&public=1'),
           fetch('/api/shipping'),
         ]);
         const payData = await payRes.json();

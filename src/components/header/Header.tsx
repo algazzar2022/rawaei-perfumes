@@ -71,7 +71,7 @@ export default function Header() {
   useEffect(() => {
     async function fetchAnnouncements() {
       try {
-        const res = await fetch('/api/admin/settings?group=identity');
+        const res = await fetch('/api/admin/settings?group=identity&public=1');
         const data = await res.json();
         if (data.settings) {
           if (data.settings.announcement_active !== undefined) {
