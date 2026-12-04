@@ -32,7 +32,7 @@ export async function POST(request: Request) {
     if (coupon.minOrderValue && orderSubtotal < coupon.minOrderValue) {
       return NextResponse.json(
         {
-          error: `الحد الأدنى للطلب لتفعيل هذا الكوبون هو ${coupon.minOrderValue} ر.س`,
+          error: `الحد الأدنى للطلب لتفعيل هذا الكوبون هو ${coupon.minOrderValue} ج.م`,
         },
         { status: 400 }
       );

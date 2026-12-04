@@ -14,14 +14,26 @@ import {
   Copy,
   Info,
   Truck,
+  Tag,
+  X,
+  AlertCircle,
 } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
 import { useLanguage } from '@/context/LanguageContext';
 import { formatPrice } from '@/lib/utils';
 
 export default function CheckoutPage() {
-  const { items, subtotal, discountAmount, shippingCost, total, appliedCoupon, clearCart } =
-    useCart();
+  const {
+    items,
+    subtotal,
+    discountAmount,
+    shippingCost,
+    total,
+    appliedCoupon,
+    applyCoupon,
+    removeCoupon,
+    clearCart,
+  } = useCart();
   const { language, direction, t } = useLanguage();
   const router = useRouter();
 
@@ -83,6 +95,56 @@ export default function CheckoutPage() {
   const [copiedType, setCopiedType] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+  // Coupon state
+  const [couponInput, setCouponInput] = useState('');
+  const [couponLoading, setCouponLoading] = useState(false);
+  const [couponFeedback, setCouponFeedback] = useState<{
+    type: 'success' | 'error';
+    message: string;
+  } | null>(null);
+
+  const handleApplyCoupon = async () => {
+    const code = couponInput.trim();
+    if (!code) {
+      setCouponFeedback({
+        type: 'error',
+        message: t('يرجى كتابة كود الخصم أولاً', 'Please enter a coupon code first'),
+      });
+      return;
+    }
+
+    setCouponLoading(true);
+    setCouponFeedback(null);
+    try {
+      const res = await applyCoupon(code);
+      if (res.success) {
+        setCouponFeedback({
+          type: 'success',
+          message: res.message || t('تم تفعيل كود الخصم بنجاح!', 'Coupon applied successfully!'),
+        });
+        setCouponInput('');
+      } else {
+        setCouponFeedback({
+          type: 'error',
+          message: res.message || t('كود الخصم غير صالح', 'Invalid coupon code'),
+        });
+      }
+    } catch {
+      setCouponFeedback({
+        type: 'error',
+        message: t('حدث خطأ أثناء التحقق من الكوبون', 'Failed to validate coupon'),
+      });
+    } finally {
+      setCouponLoading(false);
+    }
+  };
+
+  const handleRemoveCoupon = () => {
+    removeCoupon();
+    setCouponFeedback(null);
+    setCouponInput('');
+  };
 
   // Fetch admin payment numbers and governorate shipping rates
   useEffect(() => {
@@ -645,6 +707,85 @@ export default function CheckoutPage() {
                   </span>
                 </div>
               ))}
+            </div>
+
+            {/* Coupon Code Section */}
+            <div className="pt-4 border-t border-[#C49A45]/15 space-y-2.5">
+              <label className="text-xs font-black text-[#171717] flex items-center gap-1.5">
+                <Tag className="w-3.5 h-3.5 text-[#C49A45]" />
+                <span>{t('هل لديك كود خصم (كوبون)؟', 'Have a Discount Coupon?')}</span>
+              </label>
+
+              {appliedCoupon ? (
+                <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <div className="w-7 h-7 rounded-lg bg-emerald-600 text-white flex items-center justify-center shrink-0">
+                      <Check className="w-4 h-4" />
+                    </div>
+                    <div className="min-w-0">
+                      <span className="text-xs font-black text-emerald-900 block truncate">
+                        {t('تم تطبيق الكوبون:', 'Applied:')} <span dir="ltr">{appliedCoupon.code}</span>
+                      </span>
+                      <span className="text-[11px] font-bold text-emerald-700 block">
+                        {t('قيمة الخصم:', 'Discount:')} -{formatPrice(discountAmount, language)}
+                      </span>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleRemoveCoupon}
+                    className="p-1.5 rounded-lg bg-white border border-emerald-200 text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer shrink-0"
+                    title={t('إزالة الكوبون', 'Remove coupon')}
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
+              ) : (
+                <div className="flex items-center gap-2">
+                  <input
+                    type="text"
+                    dir="ltr"
+                    value={couponInput}
+                    onChange={(e) => {
+                      setCouponInput(e.target.value.toUpperCase());
+                      if (couponFeedback) setCouponFeedback(null);
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        e.preventDefault();
+                        handleApplyCoupon();
+                      }
+                    }}
+                    placeholder={t('أدخل كود الخصم هنا...', 'Enter coupon code...')}
+                    className="flex-1 bg-[#FAF7F2] border border-[#C49A45]/35 focus:border-[#C49A45] rounded-xl px-3.5 py-2.5 text-xs font-bold text-[#171717] uppercase tracking-wider outline-none"
+                  />
+                  <button
+                    type="button"
+                    onClick={handleApplyCoupon}
+                    disabled={couponLoading}
+                    className="px-4 py-2.5 rounded-xl bg-[#171717] hover:bg-[#98702B] text-[#DFC27A] hover:text-white text-xs font-black transition-colors disabled:opacity-50 cursor-pointer shrink-0"
+                  >
+                    {couponLoading ? t('جاري التحقق...', 'Checking...') : t('تطبيق', 'Apply')}
+                  </button>
+                </div>
+              )}
+
+              {couponFeedback && (
+                <div
+                  className={`p-2.5 rounded-xl text-[11px] font-bold flex items-center gap-2 border ${
+                    couponFeedback.type === 'success'
+                      ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                      : 'bg-rose-50 text-rose-700 border-rose-200'
+                  }`}
+                >
+                  {couponFeedback.type === 'success' ? (
+                    <Check className="w-3.5 h-3.5 shrink-0 text-emerald-600" />
+                  ) : (
+                    <AlertCircle className="w-3.5 h-3.5 shrink-0 text-rose-600" />
+                  )}
+                  <span>{couponFeedback.message}</span>
+                </div>
+              )}
             </div>
 
             {/* Calculations Breakdown */}
