@@ -28,7 +28,7 @@ export default function AdminGeneralSettingsPage() {
   useEffect(() => {
     async function load() {
       try {
-        const res = await fetch('/api/admin/settings');
+        const res = await fetch('/api/admin/settings', { cache: 'no-store' });
         const data = await res.json();
         if (data.settings) {
           setSettings((prev) => ({ ...prev, ...data.settings }));
@@ -45,16 +45,22 @@ export default function AdminGeneralSettingsPage() {
     setSaving(true);
     setMessage(null);
     try {
+      const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+      if (typeof window !== 'undefined') {
+        const token = localStorage.getItem('rawaei_admin_token');
+        if (token) headers['Authorization'] = `Bearer ${token}`;
+      }
       const res = await fetch('/api/admin/settings', {
         method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
+        headers,
         body: JSON.stringify(settings),
       });
-      if (!res.ok) throw new Error('فشل الحفظ');
-      setMessage('تم حفظ الإعدادات العامة بنجاح!');
-      setTimeout(() => setMessage(null), 3000);
-    } catch {
-      alert('خطأ أثناء الحفظ');
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'فشل الحفظ');
+      setMessage('تم حفظ الإعدادات العامة بنجاح! سيظهر التحديث فوراً في الفوتر والموقع.');
+      setTimeout(() => setMessage(null), 4000);
+    } catch (err: any) {
+      alert(err?.message || 'خطأ أثناء الحفظ');
     } finally {
       setSaving(false);
     }
@@ -165,12 +171,23 @@ export default function AdminGeneralSettingsPage() {
               />
             </div>
 
-            <div className="space-y-1.5 sm:col-span-2">
-              <label className="text-black font-black block">عنوان المعرض أو المقر الرئيسي</label>
+            <div className="space-y-1.5">
+              <label className="text-black font-black block">عنوان المعرض أو المقر الرئيسي (بالعربية)</label>
               <input
                 type="text"
                 value={settings.contact_address_ar}
                 onChange={(e) => setSettings({ ...settings, contact_address_ar: e.target.value })}
+                className="w-full bg-[#FAF8F5] border border-[#DFC27A]/40 rounded-xl px-4 py-2.5 text-xs text-black font-bold focus:outline-none focus:border-[#C49A45] focus:bg-white"
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <label className="text-black font-black block">العنوان بالإنجليزية (Address EN)</label>
+              <input
+                type="text"
+                dir="ltr"
+                value={settings.contact_address_en}
+                onChange={(e) => setSettings({ ...settings, contact_address_en: e.target.value })}
                 className="w-full bg-[#FAF8F5] border border-[#DFC27A]/40 rounded-xl px-4 py-2.5 text-xs text-black font-bold focus:outline-none focus:border-[#C49A45] focus:bg-white"
               />
             </div>
