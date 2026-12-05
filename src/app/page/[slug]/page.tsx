@@ -8,9 +8,9 @@ export const revalidate = 300;
 export default async function CMSPage({
   params,
 }: {
-  params: { slug: string };
+  params: Promise<{ slug: string }>;
 }) {
-  const { slug } = params;
+  const { slug } = await params;
 
   const page = await prisma.page.findUnique({
     where: { slug },

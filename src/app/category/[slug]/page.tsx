@@ -8,9 +8,9 @@ export const revalidate = 300;
 export default async function CategoryPage({
   params,
 }: {
-  params: { slug: string };
+  params: Promise<{ slug: string }>;
 }) {
-  const { slug } = params;
+  const { slug } = await params;
 
   const category = await prisma.category.findUnique({
     where: { slug },

@@ -8,9 +8,9 @@ export const revalidate = 300;
 export default async function ProductPage({
   params,
 }: {
-  params: { slug: string };
+  params: Promise<{ slug: string }>;
 }) {
-  const { slug } = params;
+  const { slug } = await params;
 
   const product = await prisma.product.findFirst({
     where: {

@@ -7,9 +7,10 @@ export const revalidate = 0;
 export default async function SearchPage({
   searchParams,
 }: {
-  searchParams: { q?: string };
+  searchParams: Promise<{ q?: string }>;
 }) {
-  const query = searchParams.q ? searchParams.q.trim() : '';
+  const resolvedSearchParams = await searchParams;
+  const query = resolvedSearchParams.q ? resolvedSearchParams.q.trim() : '';
 
   let products: any[] = [];
   if (query) {

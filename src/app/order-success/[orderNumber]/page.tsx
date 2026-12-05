@@ -11,9 +11,9 @@ export const revalidate = 0;
 export default async function OrderSuccessPage({
   params,
 }: {
-  params: { orderNumber: string };
+  params: Promise<{ orderNumber: string }>;
 }) {
-  const { orderNumber } = params;
+  const { orderNumber } = await params;
 
   const order = await prisma.order.findUnique({
     where: { orderNumber },

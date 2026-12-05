@@ -4,10 +4,10 @@ import { getCurrentUser } from '@/lib/auth';
 
 export async function GET(
   request: Request,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    const { id } = params;
+    const { id } = await params;
 
     const product = await prisma.product.findFirst({
       where: {
@@ -48,7 +48,7 @@ export async function GET(
 
 export async function PUT(
   request: Request,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
     const user = await getCurrentUser();
@@ -56,7 +56,7 @@ export async function PUT(
       return NextResponse.json({ error: 'غير مصرح لك بتعديل المنتجات' }, { status: 401 });
     }
 
-    const { id } = params;
+    const { id } = await params;
     const body = await request.json();
 
     const {
@@ -205,7 +205,7 @@ export async function PUT(
 
 export async function DELETE(
   request: Request,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
     const user = await getCurrentUser();
@@ -213,7 +213,7 @@ export async function DELETE(
       return NextResponse.json({ error: 'غير مصرح لك بحذف المنتجات' }, { status: 401 });
     }
 
-    const { id } = params;
+    const { id } = await params;
 
     // Check if product is in any orders
     const orderItemsCount = await prisma.orderItem.count({ where: { productId: id } });

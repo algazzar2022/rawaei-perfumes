@@ -7,7 +7,7 @@ export const dynamic = 'force-dynamic';
 
 export async function PUT(
   request: Request,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
     const user = await getCurrentUser();
@@ -15,7 +15,7 @@ export async function PUT(
       return NextResponse.json({ error: 'غير مصرح لك بتعديل النوتة العطرية' }, { status: 401 });
     }
 
-    const { id } = params;
+    const { id } = await params;
     const body = await request.json();
     const { nameAr, nameEn, image, category } = body;
 
@@ -51,7 +51,7 @@ export async function PUT(
 
 export async function DELETE(
   request: Request,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
     const user = await getCurrentUser();
@@ -59,7 +59,7 @@ export async function DELETE(
       return NextResponse.json({ error: 'غير مصرح لك بحذف النوتة العطرية' }, { status: 401 });
     }
 
-    const { id } = params;
+    const { id } = await params;
     await prisma.fragranceNote.delete({
       where: { id },
     });

@@ -50,7 +50,7 @@ export async function getCurrentUser(request?: Request): Promise<TokenPayload | 
 
     // 2. Check cookies
     if (!token) {
-      const cookieStore = cookies();
+      const cookieStore = await cookies();
       token =
         cookieStore.get('rawaei_auth_token')?.value ||
         cookieStore.get('rawaei_admin_token')?.value;
